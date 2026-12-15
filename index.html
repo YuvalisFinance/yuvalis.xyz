@@ -1,170 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>yuvalisfinance</title>
-    <link rel="icon" type="image/png" href="./Assets/Images/logo no background.png" />
-    <meta charset="UTF-8"></charset>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./stylesheet.css">
+    <title>Yuvalis Finance — Web3 Financial Services</title>
+    <meta name="description" content="Yuvalis Finance offers values-aligned financial services to web3 protocols: budgeting, financial reporting, KPI tracking and financial report setup.">
+    <link rel="canonical" href="https://yuvalis.xyz/">
+    <meta name="theme-color" content="#2f5a8d">
+
+    <!-- Social previews (X, Telegram, Discord, LinkedIn) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Yuvalis Finance">
+    <meta property="og:title" content="Yuvalis Finance — Web3 Financial Services">
+    <meta property="og:description" content="Values-aligned budgeting, financial reporting and KPI tracking for web3 protocols.">
+    <meta property="og:url" content="https://yuvalis.xyz/">
+    <meta property="og:image" content="https://yuvalis.xyz/img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Yuvalis Finance logo">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@yuvalisfinance">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Libre+Bodoni&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:wght@400;500&family=Tenor+Sans&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#Home_link">
-                    <span class="brand-text">Yuvalis Finance</span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample09" aria-controls="navbarsExample09" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                
-                <div class="collapse navbar-collapse" id="navbarsExample09">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link active" href="#Clients">Clients</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active" href="#Services">Services</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active" href="#Contact_Page">Contact Me</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="#top">
+                <img src="img/logo.webp" alt="" width="32" height="32">
+                <span>Yuvalis Finance</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+                <svg class="icon-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>
+                <svg class="icon-close" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>
+            </button>
+            <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+                <ul>
+                    <li><a href="#clients">Clients</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
     </header>
 
-    <main>
-        <section id="main_page" class="container">
-            <div class="column1">
+    <main id="main">
+        <section id="top" class="hero wrap">
+            <div class="hero-text">
                 <h1>Yuvalis Finance</h1>
-                <h2>web3 financial services</h2>
-                <p>Offering a range of values-aligned financial <br> services to web3 protocols throughout the <br> ecosystem.</p>
+                <p class="tagline">Web3 financial services</p>
+                <p class="lead">Offering a range of values-aligned financial services to web3 protocols throughout the ecosystem.</p>
             </div>
-            <div class="column2">
-                <div class="square">
-                    <img src="./Assets/Images/logo no background.png" alt="yuvalis_logo">
-                </div>
-            </div>
-        </section>
-
-        <section id="Clients">
-            <h2>Clients</h2>
-            <div id="clientCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-wrap="true" data-bs-pause="false">
-                <div class="carousel-inner">
-                    <div class="carousel-item active">
-                        <div class="client-row">
-                            <a href="https://www.graphadvocates.com/"><img src="./Assets/Images/AdvocatesDAO.png" alt="GraphAdvocates"></a>
-                            <a href="https://community.radworks.org/u/Yuvalis/activity"><img src="./Assets/Images/radworks.png" alt="Radworks"></a>
-                            <a href="https://www.buildersdao.tech/"><img src="./Assets/Images/BuildersDAO.png" alt="BuildersDAO"></a>
-                        </div>
-                    </div>
-                    <div class="carousel-item">
-                        <div class="client-row">
-                            <a href="https://infradao.com/"><img src="./Assets/Images/InfraDAO.png" alt="InfraDAO"></a>
-                            <a href="https://thegraph.foundation/"><img src="./Assets/Images/Foundation_SEO.png" alt="The Graph Foundation"></a>
-                            <a href="https://www.metaversal.gg/"><img src="./Assets/Images/Metaversal_Logo.jpg" alt="Metaversal"></a>
-                        </div>
-                    </div>
-                </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#clientCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Previous</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#clientCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Next</span>
-                </button>
-            </div>
-        </section>
-
-        <section id="Services">
-            <div class="card-group">
-                <div class="card">
-                    <img src="./Assets/Images/Piggy Bank 2.png" class="card-img-top" alt="piggy bank savings">
-                    <div class="card-body">
-                        <h5 class="card-title">Budgeting</h5>
-                        <p class="card-text">Setting up monthly, quarterly and annual budgets as well as tracking expenses against them. Coordinating with stakeholders to budget goals are met. Expense tracking done directly through block scanners or accounting softwares.</p>
-                    </div>
-                </div>
-                <div class="card">
-                    <img src="./Assets/Images/Annual Report.png" class="card-img-top" alt="Annual Financial Report">
-                    <div class="card-body">
-                        <h5 class="card-title">Financial Reporting</h5>
-                        <p class="card-text">Regular financial reporting on full Profit & Losses Statement, showing trends in easily digestible formatting. Presenting to Foundation members, Council members, investors or communities on a regular basis.</p>
-                    </div>
-                </div>
-                <div class="card">
-                    <img src="./Assets/Images/KPI Tracking.png" class="card-img-top" alt="excel person">
-                    <div class="card-body">
-                        <h5 class="card-title">KPI Tracking</h5>
-                        <p class="card-text">Identifying useful metrics to measure sucess and identify areas to grow. Presenting data in easy to understand visuals with big picture context.</p>
-                    </div>
-                </div>
-                <div class="card">
-                    <img src="./Assets/Images/Report Setup.png" class="card-img-top" alt="robot on a computer">
-                    <div class="card-body">
-                        <h5 class="card-title">Financial Report Setup</h5>
-                        <p class="card-text">Creating semi-automatic Excel spreadsheets or Google Sheets, catered to individual needs and with the objective of ease for anyone to be able to update.</p>
-                    </div>
+            <div class="hero-mark" aria-hidden="true">
+                <div class="diamond">
+                    <img src="img/logo.webp" alt="" width="434" height="432">
                 </div>
             </div>
         </section>
 
-        <section id="Contact_Page">
-            <div class="arch"></div>
-            <div class="overlay">
-                <h2>Contact Me</h2>
-                <div class="contact_info">
-                    <div class="twitter">
-                        <a href="https://twitter.com/yuvalisfinance">
-                            <svg class="svg-arch" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
-                                <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
-                            </svg>
-                            <span class="text-arch">yuvalisfinance</span>
-                        </a>
+        <section id="clients" class="section wrap" aria-labelledby="clients-title">
+            <h2 id="clients-title">Clients</h2>
+            <ul class="client-grid">
+                <li><a href="https://www.graphadvocates.com/" target="_blank" rel="noopener"><img src="img/clients/graph-advocates.webp" alt="Graph AdvocatesDAO" width="472" height="144" loading="lazy"></a></li>
+                <li><a href="https://community.radworks.org/u/Yuvalis/activity" target="_blank" rel="noopener"><img src="img/clients/radworks.webp" alt="Radworks" width="472" height="144" loading="lazy"></a></li>
+                <li><a href="https://www.buildersdao.tech/" target="_blank" rel="noopener"><img src="img/clients/builders-dao.webp" alt="BuildersDAO" width="472" height="144" loading="lazy"></a></li>
+                <li><a href="https://infradao.com/" target="_blank" rel="noopener"><img src="img/clients/infradao.webp" alt="InfraDAO" width="472" height="144" loading="lazy"></a></li>
+                <li><a href="https://thegraph.foundation/" target="_blank" rel="noopener"><img src="img/clients/the-graph-foundation.webp" alt="The Graph Foundation" width="472" height="144" loading="lazy"></a></li>
+                <li><a href="https://www.metaversal.gg/" target="_blank" rel="noopener"><img src="img/clients/metaversal.webp" alt="Metaversal" width="472" height="144" loading="lazy"></a></li>
+            </ul>
+        </section>
+
+        <section id="services" class="section wrap" aria-labelledby="services-title">
+            <h2 id="services-title">Services</h2>
+            <div class="service-grid">
+                <article class="service-card">
+                    <div class="service-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16"><path d="M5 6.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0m1.138-1.496A6.6 6.6 0 0 1 7.964 4.5c.666 0 1.303.097 1.893.273a.5.5 0 0 0 .286-.958A7.6 7.6 0 0 0 7.964 3.5c-.734 0-1.441.103-2.102.292a.5.5 0 1 0 .276.962"/><path fill-rule="evenodd" d="M7.964 1.527c-2.977 0-5.571 1.704-6.32 4.125h-.55A1 1 0 0 0 .11 6.824l.254 1.46a1.5 1.5 0 0 0 1.478 1.243h.263c.3.513.688.978 1.145 1.382l-.729 2.477a.5.5 0 0 0 .48.641h2a.5.5 0 0 0 .471-.332l.482-1.351c.635.173 1.31.267 2.011.267.707 0 1.388-.095 2.028-.272l.543 1.372a.5.5 0 0 0 .465.316h2a.5.5 0 0 0 .478-.645l-.761-2.506C13.81 9.895 14.5 8.559 14.5 7.069q0-.218-.02-.431c.261-.11.508-.266.705-.444.315.306.815.306.815-.417 0 .223-.5.223-.461-.026a1 1 0 0 0 .09-.255.7.7 0 0 0-.202-.645.58.58 0 0 0-.707-.098.74.74 0 0 0-.375.562c-.024.243.082.48.32.654a2 2 0 0 1-.259.153c-.534-2.664-3.284-4.595-6.442-4.595M2.516 6.26c.455-2.066 2.667-3.733 5.448-3.733 3.146 0 5.536 2.114 5.536 4.542 0 1.254-.624 2.41-1.67 3.248a.5.5 0 0 0-.165.535l.66 2.175h-.985l-.59-1.487a.5.5 0 0 0-.629-.288c-.661.23-1.39.359-2.157.359a6.6 6.6 0 0 1-2.157-.359.5.5 0 0 0-.635.304l-.525 1.471h-.979l.633-2.15a.5.5 0 0 0-.17-.534 4.65 4.65 0 0 1-1.284-1.541.5.5 0 0 0-.446-.275h-.56a.5.5 0 0 1-.492-.414l-.254-1.46h.933a.5.5 0 0 0 .488-.393m12.621-.857a.6.6 0 0 1-.098.21l-.044-.025c-.146-.09-.157-.175-.152-.223a.24.24 0 0 1 .117-.173c.049-.027.08-.021.113.012a.2.2 0 0 1 .064.199"/></svg>
                     </div>
-                    
-                    <div class="discord">
-                        <a href="https://discordapp.com/users/yuvalisfinance">
-                            <svg class="svg-arch" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-discord" viewBox="0 0 16 16">
-                                <path d="M13.545 2.907a13.2 13.2 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.2 12.2 0 0 0-3.658 0 8 8 0 0 0-.412-.833.05.05 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.04.04 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032q.003.022.021.037a13.3 13.3 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019q.463-.63.818-1.329a.05.05 0 0 0-.01-.059l-.018-.011a9 9 0 0 1-1.248-.595.05.05 0 0 1-.02-.066l.015-.019q.127-.095.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 0 1 .053.007q.121.1.248.195a.05.05 0 0 1-.004.085 8 8 0 0 1-1.249.594.05.05 0 0 0-.03.03.05.05 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.2 13.2 0 0 0 4.001-2.02.05.05 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.03.03 0 0 0-.02-.019m-8.198 7.307c-.789 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612m5.316 0c-.788 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612"/>
-                            </svg>
-                            <span class="text-arch">yuvalisfinance</span>
-                        </a>
+                    <h3>Budgeting</h3>
+                    <p>Setting up monthly, quarterly and annual budgets and tracking expenses against them. Coordinating with stakeholders to make sure budget goals are met. Expense tracking done directly through block explorers or accounting software.</p>
+                </article>
+                <article class="service-card">
+                    <div class="service-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16"><path d="M10 13.5a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-6a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5zm-2.5.5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5zm-3 0a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5z"/><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/></svg>
                     </div>
-                    
-                    <div class="telegram">
-                        <a href="https://t.me/YuvalisFinance">
-                            <svg class="svg-arch" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-telegram" viewBox="0 0 16 16">
-                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.287 5.906q-1.168.486-4.666 2.01-.567.225-.595.442c-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294q.39.01.868-.32 3.269-2.206 3.374-2.23c.05-.012.12-.026.166.016s.042.12.037.141c-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8 8 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629q.14.092.27.187c.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.4 1.4 0 0 0-.013-.315.34.34 0 0 0-.114-.217.53.53 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09"/>
-                            </svg>
-                            <span class="text-arch">yuvalisfinance</span>
-                        </a>
+                    <h3>Financial Reporting</h3>
+                    <p>Regular reporting on the full Profit &amp; Loss statement, showing trends in an easily digestible format. Presenting to Foundation members, Council members, investors or communities on a regular basis.</p>
+                </article>
+                <article class="service-card">
+                    <div class="service-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5"/></svg>
                     </div>
-                    
-                    <div class="email">
+                    <h3>KPI Tracking</h3>
+                    <p>Identifying useful metrics to measure success and find areas to grow. Presenting data in easy-to-understand visuals with big-picture context.</p>
+                </article>
+                <article class="service-card">
+                    <div class="service-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z"/></svg>
+                    </div>
+                    <h3>Financial Report Setup</h3>
+                    <p>Creating semi-automated Excel or Google Sheets workbooks, tailored to individual needs and designed so anyone can keep them up to date.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="contact" class="section wrap" aria-labelledby="contact-title">
+            <div class="contact-arch">
+                <h2 id="contact-title">Contact</h2>
+                <ul class="contact-list">
+                    <li>
+                        <a href="https://x.com/yuvalisfinance" target="_blank" rel="noopener">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+                            <span><span class="visually-hidden">X (Twitter): </span>@yuvalisfinance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://discordapp.com/users/yuvalisfinance" target="_blank" rel="noopener">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.545 2.907a13.2 13.2 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.2 12.2 0 0 0-3.658 0 8 8 0 0 0-.412-.833.05.05 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.04.04 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032q.003.022.021.037a13.3 13.3 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019q.463-.63.818-1.329a.05.05 0 0 0-.01-.059l-.018-.011a9 9 0 0 1-1.248-.595.05.05 0 0 1-.02-.066l.015-.019q.127-.095.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 0 1 .053.007q.121.1.248.195a.05.05 0 0 1-.004.085 8 8 0 0 1-1.249.594.05.05 0 0 0-.03.03.05.05 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.2 13.2 0 0 0 4.001-2.02.05.05 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.03.03 0 0 0-.02-.019m-8.198 7.307c-.789 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612m5.316 0c-.788 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612"/></svg>
+                            <span><span class="visually-hidden">Discord: </span>yuvalisfinance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://t.me/YuvalisFinance" target="_blank" rel="noopener">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.287 5.906q-1.168.486-4.666 2.01-.567.225-.595.442c-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294q.39.01.868-.32 3.269-2.206 3.374-2.23c.05-.012.12-.026.166.016s.042.12.037.141c-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8 8 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629q.14.092.27.187c.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.4 1.4 0 0 0-.013-.315.34.34 0 0 0-.114-.217.53.53 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09"/></svg>
+                            <span><span class="visually-hidden">Telegram: </span>@YuvalisFinance</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="mailto:yuval@yuvalis.xyz">
-                            <svg class="svg-arch" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-envelope-at-fill" viewBox="0 0 16 16">
-                                <path d="M2 2A2 2 0 0 0 .05 3.555L8 8.414l7.95-4.859A2 2 0 0 0 14 2zm-2 9.8V4.698l5.803 3.546zm6.761-2.97-6.57 4.026A2 2 0 0 0 2 14h6.256A4.5 4.5 0 0 1 8 12.5a4.49 4.49 0 0 1 1.606-3.446l-.367-.225L8 9.586zM16 9.671V4.697l-5.803 3.546.338.208A4.5 4.5 0 0 1 12.5 8c1.414 0 2.675.652 3.5 1.671"/>
-                                <path d="M15.834 12.244c0 1.168-.577 2.025-1.587 2.025-.503 0-1.002-.228-1.12-.648h-.043c-.118.416-.543.643-1.015.643-.77 0-1.259-.542-1.259-1.434v-.529c0-.844.481-1.4 1.26-1.4.585 0 .87.333.953.63h.03v-.568h.905v2.19c0 .272.18.42.411.42.315 0 .639-.415.639-1.39v-.118c0-1.277-.95-2.326-2.484-2.326h-.04c-1.582 0-2.64 1.067-2.64 2.724v.157c0 1.867 1.237 2.654 2.57 2.654h.045c.507 0 .935-.07 1.18-.18v.731c-.219.1-.643.175-1.237.175h-.044C10.438 16 9 14.82 9 12.646v-.214C9 10.36 10.421 9 12.485 9h.035c2.12 0 3.314 1.43 3.314 3.034zm-4.04.21v.227c0 .586.227.8.581.8.31 0 .564-.17.564-.743v-.367c0-.516-.275-.708-.572-.708-.346 0-.573.245-.573.791"/>
-                            </svg>
-                            <span class="text-arch">yuval@yuvalis.xyz</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2A2 2 0 0 0 .05 3.555L8 8.414l7.95-4.859A2 2 0 0 0 14 2zm-2 9.8V4.698l5.803 3.546zm6.761-2.97-6.57 4.026A2 2 0 0 0 2 14h6.256A4.5 4.5 0 0 1 8 12.5a4.49 4.49 0 0 1 1.606-3.446l-.367-.225L8 9.586zM16 9.671V4.697l-5.803 3.546.338.208A4.5 4.5 0 0 1 12.5 8c1.414 0 2.675.652 3.5 1.671"/><path d="M15.834 12.244c0 1.168-.577 2.025-1.587 2.025-.503 0-1.002-.228-1.12-.648h-.043c-.118.416-.543.643-1.015.643-.77 0-1.259-.542-1.259-1.434v-.529c0-.844.481-1.4 1.26-1.4.585 0 .87.333.953.63h.03v-.568h.905v2.19c0 .272.18.42.411.42.315 0 .639-.415.639-1.39v-.118c0-1.277-.95-2.326-2.484-2.326h-.04c-1.582 0-2.64 1.067-2.64 2.724v.157c0 1.867 1.237 2.654 2.57 2.654h.045c.507 0 .935-.07 1.18-.18v.731c-.219.1-.643.175-1.237.175h-.044C10.438 16 9 14.82 9 12.646v-.214C9 10.36 10.421 9 12.485 9h.035c2.12 0 3.314 1.43 3.314 3.034zm-4.04.21v.227c0 .586.227.8.581.8.31 0 .564-.17.564-.743v-.367c0-.516-.275-.708-.572-.708-.346 0-.573.245-.573.791"/></svg>
+                            <span><span class="visually-hidden">Email: </span>yuval@yuvalis.xyz</span>
                         </a>
-                    </div>
-                </div>
+                    </li>
+                </ul>
             </div>
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <p>&copy; 2026 Yuvalis Finance</p>
+            <ul>
+                <li><a href="https://x.com/yuvalisfinance" target="_blank" rel="noopener">X</a></li>
+                <li><a href="https://t.me/YuvalisFinance" target="_blank" rel="noopener">Telegram</a></li>
+                <li><a href="mailto:yuval@yuvalis.xyz">Email</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            var toggle = document.querySelector('.nav-toggle');
+            var header = document.querySelector('.site-header');
+            function setOpen(open) {
+                header.classList.toggle('nav-open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            }
+            toggle.addEventListener('click', function () {
+                setOpen(!header.classList.contains('nav-open'));
+            });
+            document.querySelectorAll('.site-nav a').forEach(function (link) {
+                link.addEventListener('click', function () { setOpen(false); });
+            });
+        })();
+    </script>
 </body>
 </html>
