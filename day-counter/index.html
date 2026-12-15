@@ -22,6 +22,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1714);--ink:light-dark(#10211d,#e8f1ee);--mute:light-dark(#5b6b67,#9fb2ad);--line:light-dark(#dfe7e4,#22332f);--card:light-dark(#f4f8f6,#12221e);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--tr:#f2b33d;--home:light-dark(#cfe8dc,#1f4a3e);--pre:light-dark(#e6ebe9,#1c2a27)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
 h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
@@ -48,8 +49,10 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
 .back{color:var(--lime);font-size:14px;text-decoration:none}.back:hover{text-decoration:underline}
 .base{display:flex;gap:10px;flex-wrap:wrap}
 .base label{color:var(--lime);font-size:13px}
-.base input{background:transparent;color:#fff;border-color:#2e6d62;color-scheme:dark;width:170px}
-.chips{display:flex;gap:8px;flex-wrap:nowrap;margin-bottom:26px}
+.base input,.base select{background:transparent;color:#fff;border-color:#2e6d62;color-scheme:dark;width:190px}
+.base option{color:#10211d;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:nowrap;margin-bottom:26px;align-items:center}
+.chips>span{flex:none;color:var(--lime);font-size:14px;margin-right:4px}
 .chips button{flex:none;background:transparent;color:#fff;border-color:#2e6d62;border-radius:99px;display:flex;gap:8px;align-items:center}
 .chips button[aria-pressed=true]{background:var(--lime);color:var(--green);border-color:var(--lime)}
 .chips i{width:9px;height:9px;border-radius:50%;background:var(--lime)}
@@ -66,7 +69,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
 .bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--lime)}
 .bar.bad i{background:var(--coral)}
 .bar b{position:absolute;top:-6px;bottom:-6px;width:3px;background:#fff}
-.bar span{position:absolute;top:22px;font-size:13px;transform:translateX(-50%);color:var(--lime);white-space:nowrap}
+.bar span{position:absolute;top:-26px;font-size:13px;transform:translateX(-50%);color:var(--lime);white-space:nowrap}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid #2e6d62;margin-top:34px}
 .facts div{padding:14px 12px 0 0}
 .facts strong{display:block;font-family:"Inter Tight";font-size:28px}
@@ -82,7 +85,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
   <div class="top">
    <div><a class="back" href="/">Yuvalis Finance</a><div class="brand">Expat day counter</div></div>
    <div class="base">
-    <label>Home base country <input id="home" list="countries" placeholder="e.g. Portugal"></label>
+    <label>Home base country <select id="home"></select></label>
     <label>Count days from <input type="date" id="from"></label>
    </div>
   </div>
@@ -287,7 +290,7 @@ const fmt=n=>new Date(n*864e5).toLocaleDateString('en-GB',{timeZone:'UTC',day:'n
 const fmtS=n=>new Date(n*864e5).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short'});
 const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(dn(s));
 const norm=s=>{s=(s||'').trim().replace(/\s+/g,' ');if(/^(transit|travel)$/i.test(s))return 'Transit';if(/^(us|usa|u\.s\.|united states( of america)?)$/i.test(s))return 'United States';return s.replace(/\b\w/g,c=>c.toUpperCase())};
-const COUNTRIES=['Transit','United States','Portugal','Spain','France','Germany','Switzerland','Italy','Netherlands','Belgium','Ireland','United Kingdom','Austria','Greece','Sweden','Norway','Denmark','Finland','Poland','Czechia','Israel','United Arab Emirates','Canada','Mexico','Brazil','Argentina','Colombia','Japan','Singapore','Hong Kong','Thailand','Indonesia','Australia','New Zealand','South Africa','India'];
+const COUNTRIES=['Transit','Argentina','Australia','Austria','Bahamas','Belgium','Brazil','Bulgaria','Canada','Chile','China','Colombia','Costa Rica','Croatia','Cyprus','Czechia','Denmark','Dominican Republic','Ecuador','Egypt','Estonia','Finland','France','Georgia','Germany','Greece','Hong Kong','Hungary','Iceland','India','Indonesia','Ireland','Israel','Italy','Japan','Kenya','Latvia','Lithuania','Luxembourg','Malaysia','Malta','Mauritius','Mexico','Monaco','Montenegro','Morocco','Netherlands','New Zealand','Nigeria','Norway','Panama','Peru','Philippines','Poland','Portugal','Qatar','Romania','Saudi Arabia','Serbia','Singapore','Slovakia','Slovenia','South Africa','South Korea','Spain','Sri Lanka','Sweden','Switzerland','Taiwan','Thailand','Turkey','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Vietnam'];
 const PAL=['#e2553f','#3d7bd9','#8a5cd6','#d9468f','#1f8fa3','#b5651d','#5d7a2a','#c23b3b','#4b5fc4','#a0437a'];
 const KEY='expat-day-counter-v2',OLD='ppt-day-counter-v1';
 const MODE={out_min:'Stay outside at least',in_max:'Stay inside at most',in_min:'Stay inside at least'};
@@ -339,7 +342,7 @@ function status(m,r){
 const sel=()=>S.rules.find(r=>r.id===S.sel)||S.rules[0];
 
 function renderHero(m){
- $('#chips').innerHTML=S.rules.map(r=>'<button data-sel="'+r.id+'" aria-pressed="'+(r===sel())+'"><i class="'+(status(m,r).ok?'':'bad')+'"></i>'+esc(r.name)+'</button>').join('')+'<button data-go="rules">+ Rule</button>';
+ $('#chips').innerHTML='<span>Showing rule:</span>'+S.rules.map(r=>'<button data-sel="'+r.id+'" aria-pressed="'+(r===sel())+'"><i class="'+(status(m,r).ok?'':'bad')+'"></i>'+esc(r.name)+'</button>').join('')+'<button data-go="rules">+ Rule</button>';
  const r=sel();$('#sample').hidden=!S.sample;
  if(!r){$('#hNum').textContent='–';$('#hOf').textContent='';$('#hCap').textContent='Add a rule to start tracking a country.';$('#hPill').textContent='';$('#hFacts').innerHTML='';$('#hNext').textContent='';return}
  const st=status(m,r);
@@ -412,15 +415,16 @@ function renderWin(m){
 }
 
 function renderX(){$('#xOut').value='start,end,country,note\n'+[...S.entries].sort((a,b)=>a.s<b.s?-1:1).map(e=>[e.s,e.e,'"'+e.c.replace(/"/g,'""')+'"','"'+(e.n||'').replace(/"/g,'""')+'"'].join(',')).join('\n')}
+function renderHome(){const set=new Set([...COUNTRIES,...S.entries.map(e=>e.c),...S.rules.map(r=>r.c)]);set.delete('Transit');if(S.home)set.add(S.home);$('#home').innerHTML='<option value="">None, it varies</option>'+[...set].sort().map(c=>'<option'+(c===S.home?' selected':'')+'>'+esc(c)+'</option>').join('')}
 function renderDL(){const set=new Set([...S.entries.map(e=>e.c),...S.rules.map(r=>r.c),...COUNTRIES]);$('#countries').innerHTML=[...set].map(c=>'<option value="'+esc(c)+'">').join('')}
 
-function render(){if(S.rules.length&&!S.rules.find(r=>r.id===S.sel))S.sel=S.rules[0].id;const m=model(S.entries);renderHero(m);renderList();renderRules(m);renderCal(m);renderWin(m);renderX();renderDL();save()}
+function render(){if(S.rules.length&&!S.rules.find(r=>r.id===S.sel))S.sel=S.rules[0].id;const m=model(S.entries);renderHero(m);renderList();renderRules(m);renderCal(m);renderWin(m);renderX();renderDL();renderHome();save()}
 function toast(msg,undo){$('#tMsg').textContent=msg;$('#tUndo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').hidden=true,6000)}
 const snap=()=>{lastDel=JSON.parse(JSON.stringify(S))};
 
 $('#from').value=S.from||'';$('#home').value=S.home||'';
 $('#from').addEventListener('change',e=>{if(valid(e.target.value)){S.from=e.target.value;render()}});
-$('#home').addEventListener('change',e=>{S.home=norm(e.target.value)==='Transit'?'':norm(e.target.value);e.target.value=S.home;render()});
+$('#home').addEventListener('change',e=>{S.home=e.target.value;render()});
 $('#clearSample').addEventListener('click',()=>{snap();S.entries=[];S.rules=[];S.sample=false;S.home='';$('#home').value='';render();toast('Sample cleared. Add your rules and stays.',true);location.hash='rules'});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sel],[data-go]');if(!t)return;if(t.dataset.go){location.hash=t.dataset.go;return}S.sel=+t.dataset.sel;render();if(t.closest('#ruleList'))location.hash='';window.scrollTo({top:0})});
 
