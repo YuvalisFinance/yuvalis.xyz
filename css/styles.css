@@ -294,6 +294,7 @@ h1, h2, h3 { margin: 0; color: var(--navy-deep); font-weight: 400; }
   display: grid;
   grid-template-columns: 320px 1fr;
   overflow: hidden;
+  margin-bottom: 1.5rem;
   background: var(--surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -494,3 +495,5 @@ h1, h2, h3 { margin: 0; color: var(--navy-deep); font-weight: 400; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+.project-card:last-child { margin-bottom: 0; }
