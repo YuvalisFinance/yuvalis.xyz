@@ -288,6 +288,88 @@ h1, h2, h3 { margin: 0; color: var(--navy-deep); font-weight: 400; }
   color: var(--ink-soft);
 }
 
+/* ---------- Projects ---------- */
+
+.project-card {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.project-media {
+  display: flex;
+  align-items: center;
+  padding: 1.75rem 0 1.75rem 1.75rem;
+}
+.project-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: left top;
+  border-radius: 10px;
+  border: 1px solid rgba(29, 58, 92, 0.12);
+  box-shadow: 0 4px 14px rgba(29, 58, 92, 0.12);
+  transition: transform 0.4s ease;
+}
+.project-card:hover .project-media img { transform: scale(1.03); }
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2.25rem 2.25rem;
+}
+
+.project-role {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.project-body h3 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--navy);
+  margin-bottom: 0.75rem;
+}
+
+.project-body p { margin: 0 0 1rem; color: var(--ink-soft); }
+
+.project-ai {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #eef4f7;
+  font-size: 0.95rem;
+}
+.project-ai svg { flex: none; margin-top: 0.3rem; color: var(--navy); }
+
+.project-link {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  transition: background 0.2s ease;
+}
+.project-link:hover { background: var(--navy-deep); color: #fff; }
+
+@media (max-width: 860px) {
+  .project-card { grid-template-columns: 1fr; }
+  .project-media { padding: 1.5rem 1.5rem 0; }
+  .project-media img { max-width: 320px; }
+  .project-body { padding: 1.75rem 1.5rem; }
+}
+
 /* ---------- Contact (arch) ---------- */
 
 #contact { padding-bottom: 5rem; }
