@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial Health Overview — Yuvalis Finance</title>
+<link rel="canonical" href="https://yuvalis.xyz/financial-health/">
+<meta name="description" content="Free treasury dashboard for crypto founders, DAOs and foundations. Upload block explorer CSVs (Etherscan family or Solscan) and get runway, burn, revenue, P&L, balance sheet and cash flows. Your data stays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yuvalis Finance">
+<meta property="og:title" content="Financial Health Overview">
+<meta property="og:description" content="Turn block explorer CSVs into a board-ready treasury dashboard: runway, burn, revenue, P&L, balance sheet and cash flows. Free, and your data stays in your browser.">
+<meta property="og:url" content="https://yuvalis.xyz/financial-health/">
+<meta property="og:image" content="https://yuvalis.xyz/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yuvalisfinance">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1412);--ink:light-dark(#111,#eef2ef);--mute:light-dark(#5d5d5d,#a9b5ae);--line:light-dark(#d9d9d9,#2e3a33);--soft:light-dark(#f2f6f3,#18201b);--page:light-dark(#f3f5f4,#0a0e0c);--acc:#107c41;--acc-ink:light-dark(#0b5d31,#5cc98a);--neg:light-dark(#c00000,#ff7070);--mid:light-dark(#9ac9ad,#3f7a58);--head:"Sofia Sans Condensed",Impact,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:800;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:14px}
+.brand{font-family:var(--head);font-weight:800;font-size:26px;letter-spacing:.01em}
+.brand b{color:var(--acc)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.planb{margin-left:auto}
+.tabs button{background:none;border:0;color:inherit;padding:10px 14px;min-height:44px;border-radius:6px;opacity:.75;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff;opacity:1}
+.banner{background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}
+.banner .wrap{padding-block:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.banner:empty{display:none}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" style="color:inherit;text-decoration:none" title="Yuvalis Finance home">Financial Health <b>Overview</b></a>
+  <button class="planb" id="planBadge" data-upgrade>Free</button>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-upload" data-tab="upload">1 · Upload</button>
+    <button role="tab" id="t-review" data-tab="review">2 · Tag &amp; price<span class="badge" id="tagBadge" hidden></span></button>
+    <button role="tab" id="t-update" data-tab="update" aria-selected="true">3 · Update</button>
+  </nav>
+</div></header>
+<div class="banner" id="banner"></div>
+
+<style>
+main{padding-block:28px 64px}
+.pane[hidden]{display:none}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--bg)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+label.f{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+label.f span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+input[type=text],input[type=number],select,textarea{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);margin-top:4px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:34px 18px;text-align:center;cursor:pointer}
+.drop.on{border-color:var(--acc);background:var(--soft)}
+.drop h2{font-size:32px;margin-bottom:6px}
+.muted{color:var(--mute)}.small{font-size:13px}
+.files{list-style:none;padding:0;margin:14px 0 0}
+.files li{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}
+.files li b{flex:1 1 220px;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--soft);font-size:12px;font-weight:600}
+.tag.warn{background:var(--acc);color:#fff}.tag.err{background:var(--neg);color:#fff}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.radio input{margin-top:5px;accent-color:var(--acc)}
+.radio small{display:block;color:var(--mute)}
+h2.sec{font-size:30px;margin:34px 0 6px}
+p.lede{margin:0 0 14px;color:var(--mute);max-width:70ch}
+.mapper{margin-top:10px;padding:12px;background:var(--soft);border-radius:8px}
+.mapper .grid2{gap:8px}
+</style>
+<main class="wrap">
+
+<section class="pane" id="p-upload" hidden>
+  <div class="grid2">
+    <div>
+      <label class="drop" id="drop" for="file">
+        <h2>Drop explorer CSVs</h2>
+        <div class="muted">Etherscan, Arbiscan, Basescan, Optimistic Etherscan, Polygonscan: normal, internal and token-transfer exports. Solscan transfer exports.</div>
+        <div style="margin-top:14px"><span class="btn pri">Choose files</span></div>
+      </label>
+      <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
+      <ul class="files" id="files"></ul>
+      <p class="small muted" style="margin-top:12px">Your CSVs are read in your browser and never uploaded. Tags and settings are saved on this device only.</p>
+    </div>
+    <div class="card">
+      <label class="f">Organization name<input type="text" id="entity" autocomplete="organization"></label>
+      <label class="f">Treasury wallets <span>One address per line. Transfers between these are treated as internal. Auto-detected from your files; edit if needed.</span>
+        <textarea id="wallets" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:14px"></textarea></label>
+      <label class="f">Reporting month<select id="month"></select></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="loadSample">Load sample data</button>
+        <button class="btn pri" data-go="review">Next: tag &amp; price →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--neg);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.inbox{margin-bottom:28px}
+.ibh{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.contact{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:260px;max-width:420px;display:grid;gap:4px}
+.contact input{margin-top:2px}
+.undo{background:light-dark(#e2f3e9,#173d28);border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px}
+.icard{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--neg);border-radius:10px;padding:14px}
+.itop{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.iamt{font-weight:700;font-size:17px}.iamt.n{color:var(--acc-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:0 12px;min-height:36px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit}
+.chipb:hover{border-color:var(--acc);background:light-dark(#e2f3e9,#173d28)}
+.iopt{display:grid;gap:6px;margin-top:10px}.iopt input[type=text]{margin:0;padding:7px 9px;font-size:16px}.iopt input[type=checkbox]{accent-color:var(--acc);margin-right:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-weight:600;text-align:left;border-bottom:1.5px solid var(--ink);padding:8px 8px 6px;vertical-align:bottom;white-space:nowrap}
+.tbl th.num{text-align:right}
+.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td input,.tbl td select{margin:0;padding:6px 8px;min-height:40px}
+.tbl td input[type=number]{width:120px;text-align:right}
+.addr{font-family:ui-monospace,monospace;font-size:12px;color:var(--mute)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0 12px}
+.toolbar>*{flex:0 1 auto}
+.toolbar input[type=text]{width:260px}
+.src{font-size:12px;color:var(--mute)}
+.src.bad{color:var(--neg);font-weight:600}
+</style>
+<section class="pane" id="p-review" hidden>
+  <div class="inbox" id="inbox"></div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="font-size:22px;margin-bottom:10px">Pricing policy</h3>
+      <div id="policy"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:22px;margin-bottom:10px">Reporting settings</h3>
+      <label class="f">Runway burn basis<select id="basis">
+        <option value="t3m">Trailing 3-month average net burn</option>
+        <option value="cur">Current month net burn</option></select></label>
+      <label class="f">Fiscal year starts<select id="fy"></select></label>
+      <p class="small muted" style="margin:0">Uncategorized outflows count toward burn; uncategorized inflows do not offset it. Both are flagged in the update.</p>
+    </div>
+  </div>
+
+  <h2 class="sec">Counterparties</h2>
+  <p class="lede">Tag an address once and it's saved to your address book for future months. Exchanges, DEX routers and bridges are auto-labelled; same-transaction token in/out pairs are treated as swaps.</p>
+  <div class="toolbar">
+    <label class="small">Scope<select id="cpScope"><option value="m">Reporting month</option><option value="ytd" selected>Year to date</option><option value="all">All data</option></select></label>
+    <label class="small">Show<select id="cpFilter"><option value="all">All</option><option value="unc">Uncategorized only</option></select></label>
+    <label class="small">Search<input type="text" id="cpSearch" placeholder="Label or address"></label>
+  </div>
+  <div class="scroll"><table class="tbl" id="cpTable"></table></div>
+  <div style="margin-top:10px"><button class="btn" id="cpMore" hidden>Show more</button></div>
+
+  <h2 class="sec">Tokens &amp; prices</h2>
+  <p class="lede">Prices are taken from the explorer's own USD values where present. Override any month-end price; overrides are saved. Tokens with no price data (often spam airdrops) are excluded until you include them and enter a price.</p>
+  <div class="scroll"><table class="tbl" id="tokTable"></table></div>
+  <div style="margin-top:18px"><button class="btn pri" data-go="update">See the update →</button></div>
+</section>
+
+<style>
+.rep{display:block}
+.dbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dbar h1{font-family:"Instrument Sans",sans-serif;font-weight:700;font-size:22px;line-height:1.2}
+.dbar .meta{font-size:13px;color:var(--mute);margin-top:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.pnl{grid-column:span 12;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ph h2{font-family:"Instrument Sans",sans-serif;font-size:15px;font-weight:700;line-height:1.3}
+.ph .sub{font-size:12px;color:var(--mute);font-weight:400}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+button.kpi{text-align:left;cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,transform .15s}button.kpi:hover{border-color:var(--acc);transform:translateY(-1px)}
+.dwrap{position:relative;width:220px;flex:none}.dsvg{width:100%;display:block}
+.seg-arc{cursor:pointer;transition:stroke-width .15s}.seg-arc:hover,.seg-arc:focus{stroke-width:40;outline:none}
+.dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;gap:2px}.dc b{font-size:24px;font-weight:700}.dc span{font-size:12px;color:var(--mute)}
+.dback{pointer-events:auto;border:0;background:none;color:var(--acc-ink);font-weight:600;font-size:12px;cursor:pointer}
+.dlist{flex:1 1 280px;min-width:0}
+.drow{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto 14px;gap:10px 14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;text-align:left;cursor:pointer;color:inherit}
+.drow:hover{background:var(--soft)}.drow i{width:14px;height:14px;border-radius:3px}.drow small{display:block;font-size:12px;color:var(--mute)}.drow .chev{color:var(--mute);font-size:18px}
+.hint{font-size:12px;color:var(--mute);margin-top:8px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin-bottom:8px;flex-wrap:wrap}.dhead .big{font-size:20px;font-weight:700}
+.linkb{border:0;background:none;color:var(--acc-ink);font-weight:600;cursor:pointer;padding:4px 0;font-size:13px}.linkb.on{text-decoration:underline}
+.tbl.mini{font-size:13px}.tbl.mini td{padding:6px 6px}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.cols button.c{border:0;background:none;cursor:pointer;color:inherit;border-radius:6px;padding:4px 0 0}
+.cols button.c:hover{background:var(--soft)}.cols button.c.on{background:light-dark(#e2f3e9,#173d28)}
+.crow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto 3.6em;gap:8px 10px;align-items:center;width:100%;border:0;background:none;padding:7px 4px;border-radius:6px;cursor:pointer;color:inherit;text-align:left;font-size:13.5px}
+.crow:hover{background:var(--soft)}.crow.on{background:light-dark(#e2f3e9,#173d28)}
+.crow .b{height:10px;background:var(--soft);border-radius:2px}.crow .b i{display:block;height:100%;background:var(--acc);border-radius:2px}.crow .b i.u{background:var(--neg)}
+@keyframes fl{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 3px transparent}}.pnl.flash{animation:fl 1.2s ease-out}
+.rv{display:flex;align-items:flex-end;gap:10px;height:220px;border-bottom:1px solid var(--line);margin-bottom:48px;position:relative}
+.rv>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;position:relative}
+.rv i{display:block;width:min(34px,60%);background:var(--acc);border-radius:3px 3px 0 0}.rv small{font-size:11px;color:var(--mute)}
+.rv span{position:absolute;bottom:-26px;font-size:11px;color:var(--mute)}.rv em{position:absolute;bottom:-44px;font-style:normal;font-size:11px;font-weight:600;color:var(--acc-ink)}.rv em.dn{color:var(--neg)}
+.rvc{margin-top:6px}.rvp{position:relative;height:200px;display:flex;border-bottom:1px solid var(--line)}
+.rvp>div{flex:1;display:flex;align-items:flex-end;justify-content:center}.rvp i{display:block;width:min(38px,55%);background:var(--acc);border-radius:3px 3px 0 0}
+.rvp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rvp .dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);border:2px solid #1f2a24;z-index:1}
+.rvp .pl{position:absolute;transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 0 2px var(--bg);font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rvp .pl.u{background:light-dark(#e2f3e9,#173d28);color:var(--acc-ink)}.rvp .pl.d{background:light-dark(#fbe3e3,#4a1d1d);color:var(--neg)}
+.rvx{display:flex}.rvx>div{flex:1;text-align:center;padding-top:6px}.rvx span{display:block;font-size:11px;color:var(--mute)}.rvx b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.rvc.s .rvp{height:17cqw;border-color:#d9d9d9;margin-top:2.6cqw}.rvc.s .rvp i{background:#107c41;width:55%}.rvc.s .dot{width:.9cqw;height:.9cqw}.rvc.s .pl{box-shadow:0 0 0 .2cqw #fff}
+.rvc.s .pl{font-size:.9cqw;padding:.1cqw .5cqw}.rvc.s .pl.u{background:#e2f3e9;color:#0b5d31}.rvc.s .pl.d{background:#fbe3e3;color:#c00000}
+.rvc.s .rvx span{font-size:.85cqw;color:#6b746f}.rvc.s .rvx b{font-size:1cqw;color:#1f2a24}
+.rts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rt{background:var(--soft);border-radius:8px;padding:10px 12px}.rt>span{display:block;font-size:12px;color:var(--mute);font-weight:600}.rt b{display:block;font-size:22px;margin:2px 0}.rt em{font-style:normal;font-size:12px;color:var(--mute)}
+@media(max-width:800px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+
+.kpi{background:var(--bg);width:100%;border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.kpi .l{font-size:12px;color:var(--mute);font-weight:600}
+.kpi .v{font-weight:700;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .d{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kpi svg{width:100%;height:30px;margin-top:auto}
+.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.chip{display:inline-block;padding:1px 7px;border-radius:99px;font-weight:700;font-size:11.5px;font-variant-numeric:tabular-nums}
+.chip.g{background:light-dark(#e2f3e9,#173d28);color:var(--acc-ink)}.chip.r{background:light-dark(#fbe3e3,#4a1d1d);color:var(--neg)}.chip.n{background:var(--soft);color:var(--mute)}
+.cols{display:flex;align-items:flex-end;gap:10px;height:240px;padding-top:8px;border-bottom:1px solid var(--line)}
+.cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.cols .pair{display:flex;align-items:flex-end;gap:3px;height:calc(100% - 20px);width:100%;justify-content:center}
+.cols .pair i{width:min(18px,40%);border-radius:3px 3px 0 0;display:block}
+.cols .c small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.xl{display:flex;gap:10px}.xl span{flex:1;text-align:center;font-size:11px;color:var(--mute)}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+details.note{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.pnl>details.note:first-child{margin-top:0;border-top:0;padding-top:0}
+#spendT td:first-child,.rf td:first-child{white-space:nowrap}
+details.note summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--acc-ink);min-height:28px}
+details.note ul{margin:6px 0;padding-left:18px;font-size:12.5px;color:var(--mute)}
+.alert{grid-column:span 12;border:1px solid var(--neg);background:light-dark(#fff6f6,#2a1414);border-radius:10px;padding:10px 16px;font-size:13.5px}
+.alert b{color:var(--neg)}.alert ul{margin:4px 0 0;padding-left:18px}
+.pnl .ftbl caption{display:none}.pnl .ftbl{margin:0}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:22px}}
+</style>
+<section class="pane" id="p-update">
+  <article class="rep" id="report"><p class="muted">Loading…</p></article>
+</section>
+
+</main>
+<footer style="border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--mute)"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between"><span>Made by <a href="/" style="color:var(--acc-ink)">Yuvalis Finance</a> · Unaudited management reporting, not accounting or tax advice.</span><span>Questions or early access to Pro: <a href="mailto:yuval@yuvalis.xyz" style="color:var(--acc-ink)">yuval@yuvalis.xyz</a></span></div></footer>
+
+<style>
+.viz{display:grid;gap:34px;margin:26px 0 8px}
+.dn{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center}
+.donut{width:220px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut>div{width:62%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-content:center;text-align:center}
+.donut b{font-family:var(--head);font-size:32px;line-height:1}.donut span{font-size:12px;color:var(--mute)}
+.dl{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:10px 16px;align-items:center;font-size:15px;flex:1 1 260px;max-width:460px}
+.dl i{width:14px;height:14px;border-radius:3px}.dl .num{font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin:26px 0 0}
+.seg button{border:0;background:var(--bg);padding:0 16px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.deckbar{margin:34px 0 0;padding:22px;background:var(--acc);color:#fff;border-radius:10px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.deckbar h3{font-family:'Instrument Sans',sans-serif;font-size:20px;font-weight:700}.deckbar p{margin:4px 0 0;opacity:.9;font-size:14px;max-width:60ch}
+.deckbar .btn{background:#fff;color:#0b5d31;border-color:#fff}
+.viz h3{font-size:22px;margin-bottom:12px}
+.rw{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px;margin-bottom:10px}
+.rw .bar{height:30px;background:var(--soft);position:relative;border-radius:2px}
+.rw .bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:2px}
+.rw .bar i.k{background:var(--ink)}
+.rw .bar em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.ticks{position:relative;height:18px;margin-left:calc(8.5em + 12px);font-size:12px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.mix{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:6px 10px;align-items:center;font-size:14px}
+.mix .b{height:14px;background:var(--soft)}
+.mix .b i{display:block;height:100%;background:var(--ink)}
+.mix .b i.u{background:var(--acc)}
+.stackbar{display:flex;height:30px;border-radius:2px;overflow:hidden;margin:4px 0 10px}
+.stackbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle}
+.ftbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.ftbl caption{text-align:left;font-family:var(--head);font-weight:800;font-size:24px;padding:28px 0 4px}
+.ftbl caption small{display:block;font-family:"Instrument Sans",sans-serif;font-weight:400;font-size:12px;color:var(--mute)}
+.ftbl th{font-weight:600;font-size:13px;padding:6px 8px;border-bottom:1.5px solid var(--ink);text-align:right;white-space:nowrap;vertical-align:bottom}
+.ftbl th:first-child{text-align:left}
+.ftbl td{padding:5px 8px;text-align:right;white-space:nowrap}
+.ftbl td:first-child{text-align:left;white-space:normal}
+.ftbl tr.h td{font-weight:700;padding-top:14px}
+.ftbl tr.i td:first-child{padding-left:22px}
+.ftbl tr.pvr{cursor:pointer}.ftbl tr.pvr:hover td,.ftbl tr.pvr:focus td{background:var(--soft)}.ftbl tr.pvr:focus{outline:none}.ftbl tr.pvr:focus-visible td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.cr{display:inline-block;width:14px;margin-left:-14px;color:var(--acc-ink);font-size:11px}
+.ftbl tr.i2 td{font-size:13px;background:light-dark(#f7faf8,#121815)}.ftbl tr.i2 td:first-child{padding-left:40px}
+.ftbl tr.i3 td{font-size:12px;color:var(--mute);background:light-dark(#fbfcfb,#101512)}.ftbl tr.i3 td:first-child{padding-left:58px}
+.inbox{padding-top:6px}
+.ftbl tr.s td{border-top:1px solid var(--ink);font-weight:600}
+.ftbl tr.t td{border-top:1px solid var(--ink);border-bottom:3px double var(--ink);font-weight:700}
+.ftbl tr.m td{color:var(--mute)}
+.ftbl td.neg{color:var(--neg)}
+.cm{margin:10px 0 0;padding:12px 14px;background:var(--soft);border-left:4px solid var(--acc);border-radius:0 6px 6px 0}
+.cm label{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+.cm ul{margin:4px 0 6px;padding-left:18px;font-size:13px;color:var(--mute)}
+.cm textarea{background:var(--bg)}
+.flags{margin:22px 0 0;padding:12px 14px;border:1.5px solid var(--neg);border-radius:6px;font-size:14px}
+.flags b{color:var(--neg)}
+.flags ul{margin:6px 0 0;padding-left:18px}
+.notes{margin-top:30px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.notes ol{padding-left:18px;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;z-index:9;max-width:90vw}
+.toast[hidden]{display:none}
+</style>
+<style>
+#deckView{position:fixed;inset:0;z-index:20;background:light-dark(#e9eeeb,#060908);display:flex;flex-direction:column}
+#deckView[hidden]{display:none!important}
+.dvbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px clamp(12px,3vw,28px);background:var(--ink);color:var(--bg)}
+.dvbar b{font-size:15px}.dvbar .small{opacity:.75}
+.dvbar .btn{min-height:40px}.dvbar .btn.ghost{background:transparent;color:var(--bg);border-color:var(--bg)}
+.dvmsg{padding:8px 16px;font-size:14px;background:light-dark(#e2f3e9,#173d28);text-align:center}.dvmsg.err{background:light-dark(#fbe3e3,#4a1d1d);color:var(--neg)}.dvmsg:empty{display:none}
+.dvtrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dvtrack::-webkit-scrollbar{display:none}
+.dvs{flex:0 0 100%;min-width:0;scroll-snap-align:center;display:grid;place-items:center;padding:clamp(10px,2vw,28px)}
+.sl{width:min(100%,calc((100vh - 170px)*16/9),1280px);aspect-ratio:16/9;background:#fff;color:#1f2a24;box-shadow:0 10px 40px rgba(0,0,0,.18);border-radius:6px;overflow:hidden;container-type:inline-size;position:relative;display:flex;flex-direction:column;padding:4.5cqw 4cqw 3.2cqw;color-scheme:light}
+.sl:before{content:"";position:absolute;inset:0 0 auto;height:.9cqw;background:#107c41}
+.sl h3{font-family:"Instrument Sans",sans-serif;font-size:2.6cqw;font-weight:700;margin:0;color:#1f2a24}
+.sl .st{font-size:1.25cqw;color:#6b746f;margin:.4cqw 0 1.6cqw}
+.sl .ft{position:absolute;left:4cqw;right:4cqw;bottom:1.3cqw;display:flex;justify-content:space-between;font-size:.85cqw;color:#8a938e}
+.sl .bd2{flex:1;min-height:0;display:grid;gap:2cqw;align-content:start}
+.sl.cover{background:#107c41;color:#fff;justify-content:center}.sl.cover:before{display:none}
+.sl.cover .e{font-size:1.6cqw;font-weight:700;color:#dff0e6}.sl.cover h2{font-family:"Instrument Sans",sans-serif;font-size:5cqw;font-weight:700;margin:2cqw 0 .5cqw;color:#fff}.sl.cover .m{font-size:2.8cqw}.sl.cover .p{position:absolute;left:4cqw;bottom:3cqw;font-size:1cqw;color:#dff0e6}
+.sl .kt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1cqw;align-items:start}
+.sl .kt div{background:#f2f6f3;border-radius:.6cqw;padding:1.3cqw}.sl .kt div.g{background:#107c41;color:#fff}
+.sl .kt span{display:block;font-size:1cqw;color:#6b746f}.sl .kt .g span{color:#dff0e6}.sl .kt b{display:block;font-size:2.4cqw;margin:.4cqw 0}
+.sl .cmt{background:#f2f6f3;border-left:.45cqw solid #107c41;padding:1.2cqw 1.6cqw;font-size:1.25cqw;line-height:1.45;overflow:hidden}
+.sl .cmt h4{margin:0 0 .5cqw;font-size:1.15cqw;color:#0b5d31}.sl .cmt ul{margin:0;padding-left:1.4cqw}.sl .cmt p{margin:0 0 .6cqw;white-space:pre-wrap}
+.sl .ftbl{font-size:1.05cqw;--ink:#1f2a24;--neg:#c00000;--mute:#6b746f}.sl .ftbl caption{display:none}.sl .ftbl td,.sl .ftbl th{padding:.28cqw .6cqw}.sl .ftbl tr.h td{padding-top:.7cqw}.sl .ftbl tr.i td:first-child{padding-left:1.6cqw}
+.sl .ftbl.sm{font-size:.86cqw}.sl .ftbl.sm td{padding:.13cqw .5cqw}.sl .ftbl.sm tr.h td{padding-top:.4cqw}
+.sl .two{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+.sl .rbar{display:grid;grid-template-columns:9cqw minmax(0,1fr);gap:.8cqw;align-items:center;font-size:1.2cqw;margin-bottom:1cqw}.sl .rbar div:last-child{height:3.2cqw;background:#eef2ef;position:relative}.sl .rbar i{position:absolute;inset:0 auto 0 0;background:#107c41}.sl .rbar i.k{background:#1f2a24}.sl .rbar em{position:absolute;left:.8cqw;top:50%;transform:translateY(-50%);color:#fff;font-style:normal;font-weight:700}
+.sl .cc{display:flex;align-items:flex-end;gap:1.2cqw;height:28cqw;border-bottom:1px solid #d9d9d9}.sl .cc>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.4cqw}.sl .cc .pr{display:flex;align-items:flex-end;gap:.3cqw;height:85%}.sl .cc i{width:1.8cqw;display:block}.sl .cc small{font-size:.9cqw;color:#6b746f}
+.sl .xl2{display:flex;gap:1.2cqw;font-size:.9cqw;color:#6b746f}.sl .xl2 span{flex:1;text-align:center}
+.sl .dnut{width:20cqw;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:0 auto}.sl .dnut>div{width:62%;aspect-ratio:1;background:#fff;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:2cqw;font-weight:700}.sl .dnut span{font-size:.9cqw;color:#6b746f;font-weight:400}
+.sl .lgd{display:grid;grid-template-columns:1.1cqw 1fr auto;gap:.6cqw 1cqw;font-size:1.1cqw;margin-top:1.4cqw;align-items:center}.sl .lgd i{width:1.1cqw;height:1.1cqw;border-radius:.2cqw}
+.sl .nts{font-size:.95cqw;color:#6b746f;line-height:1.45}.sl .nts ol{margin:0;padding-left:1.4cqw}
+.sl .vc{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:2.4cqw;height:100%;min-height:0}.sl .bd2:has(.vc){align-content:stretch;grid-template-rows:minmax(0,1fr)}
+.sl .vis{min-width:0}.sl .cc2{align-self:stretch}
+.sl .rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw}.sl .rk div{background:#f2f6f3;border-radius:.6cqw;padding:1.1cqw}.sl .rk span{display:block;font-size:.95cqw;color:#6b746f}.sl .rk b{display:block;font-size:2.2cqw;margin:.3cqw 0}.sl .rk em{font-style:normal;font-size:.9cqw;color:#6b746f}
+.sl .fn{font-size:.82cqw;color:#8a938e;line-height:1.4;margin-top:.8cqw;max-width:90%}
+.sl .feat span{display:block;font-size:1.4cqw;color:#6b746f;font-weight:600}.sl .feat b{display:block;font-size:7cqw;line-height:1;margin:.6cqw 0;color:#107c41;letter-spacing:-.02em}.sl .feat em{font-style:normal;font-size:1.35cqw;color:#1f2a24}
+.sl .fb{display:flex;align-items:flex-end;gap:1cqw;height:18cqw;margin-top:2.4cqw}.sl .fb>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:.3cqw}.sl .fb i{display:block;width:70%;border-radius:.3cqw .3cqw 0 0}.sl .fb small,.sl .fb span{font-size:.85cqw;color:#6b746f}
+.sl .rax{position:relative;margin-left:9.8cqw;height:1.5cqw;font-size:.85cqw;color:#8a938e}.sl .rax span{position:absolute;transform:translateX(-50%)}
+.sl .rbar{grid-template-columns:9cqw minmax(0,1fr);margin-bottom:1.6cqw}.sl .rbar div:last-child{height:8cqw}.sl .rbar em{font-size:1.6cqw}
+.sl .tp{display:grid;gap:1.6cqw}.sl .dnut.sm2{width:17cqw;margin:0}
+.sl .gl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4cqw}.sl .gh{font-size:1.05cqw;font-weight:700;border-bottom:1px solid #1f2a24;padding-bottom:.3cqw;margin-bottom:.3cqw}.sl .gh i{display:inline-block;width:.9cqw;height:.9cqw;border-radius:.2cqw;margin-right:.5cqw}.sl .gh b{display:block;font-weight:400;color:#6b746f;font-size:.9cqw}
+.sl .cr2{display:flex;justify-content:space-between;font-size:1cqw;padding:.25cqw 0;border-bottom:1px solid #eef2ef}
+.dvbar select{min-height:40px;margin:0;width:auto;font-size:14px;background:var(--ink);color:var(--bg);border-color:var(--bg)}
+.dvnav{display:flex;gap:12px;align-items:center;justify-content:center;padding:8px 0 14px}
+.dvnav .btn{min-height:40px}
+</style>
+<div id="deckView" hidden role="dialog" aria-modal="true" aria-label="Investor report">
+  <div class="dvbar"><div><b>Investor report</b> <span class="small" id="dvSub"></span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="small">Featured metric <select id="dvFeat"></select></label><button class="btn pri" id="deckDl">Download PowerPoint</button><button class="btn ghost" id="dvClose">Close</button></div></div>
+  <div class="dvmsg" id="dvMsg"></div>
+  <div class="dvtrack" id="dvTrack"></div>
+  <div class="dvnav"><button class="btn" data-dv="-1" aria-label="Previous slide">← Prev</button><span id="dvCount" class="small"></span><button class="btn" data-dv="1" aria-label="Next slide">Next →</button></div>
+</div>
+<div id="pw" class="pw" hidden role="dialog" aria-modal="true" aria-label="Upgrade to Pro"><div class="pwc"></div></div>
+<style>
+.planb{border:1px solid var(--acc);background:transparent;color:inherit;border-radius:99px;padding:0 14px;min-height:36px;font-weight:600;font-size:13px;cursor:pointer}
+.planb.on{background:var(--acc);color:#fff}
+.pw{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.pw[hidden]{display:none!important}
+.pwc{position:relative;background:var(--bg);color:var(--ink);border-radius:14px;padding:26px 26px 20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pwc .kick{font-size:13px;font-weight:600;color:var(--acc-ink)}
+.pwc h2{font-family:"Instrument Sans",sans-serif;font-size:30px;font-weight:700;margin:4px 0 6px}.pwc h2 span{font-size:18px;color:var(--mute);font-weight:600;margin-left:6px}
+.pwx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px}
+.pwl{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}.pwl li{padding-left:28px;position:relative;font-size:14.5px}.pwl li:before{content:"✓";position:absolute;left:4px;color:var(--acc);font-weight:700}.pwl b{display:block}
+.pwa{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 8px}.pwa a.btn{text-decoration:none;color:inherit}.pwa a.btn.pri{color:#fff}
+.pwo{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.pwo summary{cursor:pointer;font-size:13px;font-weight:600}
+.tag.pro{background:var(--acc);color:#fff}
+.dvs.lk .sl{filter:blur(11px);pointer-events:none;user-select:none}
+.dvs{position:relative}.lko{position:absolute;inset:0;display:grid;place-items:center;padding:20px}
+.lko>div{background:var(--bg);color:var(--ink);border-radius:12px;padding:22px 24px;max-width:420px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25);display:grid;gap:10px;justify-items:center}
+.lko b{font-size:20px}.lko span{font-size:14px;color:var(--mute)}
+</style>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* Standalone build: replaces the claude.ai artifact runtime. Data stays in this browser (localStorage); downloads use a normal file save. */
+if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},2000)}}:null};
+</script>
+<script>
+{
+/* ---------- constants ---------- */
+const CATS=[
+ {id:'rev',n:'Revenue & protocol fees',g:'opin'},
+ {id:'oinc',n:'Other income',g:'opin'},
+ {id:'pay',n:'Payroll & contributors',g:'opout'},
+ {id:'ven',n:'Vendors & services',g:'opout'},
+ {id:'grant',n:'Grants',g:'opout'},
+ {id:'gas',n:'Gas & network fees',g:'opout'},
+ {id:'oop',n:'Other operating',g:'opout'},
+ {id:'unc_out',n:'Uncategorized outflows',g:'opout'},
+ {id:'fin',n:'Financing (raise / token sale)',g:'nonop'},
+ {id:'swap',n:'Swaps & conversions',g:'nonop'},
+ {id:'cex',n:'Exchange transfers',g:'nonop'},
+ {id:'bridge',n:'Bridges',g:'nonop'},
+ {id:'unc_in',n:'Uncategorized inflows',g:'nonop'},
+ {id:'int',n:'Internal transfers',g:'skip'},
+ {id:'excl',n:'Exclude (spam / ignore)',g:'skip'}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const TAGGABLE=CATS.filter(c=>!['unc_out','unc_in','gas'].includes(c.id));
+const KNOWN={
+ '0x7a250d5630b4cf539739df2c5dacb4c659f2488d':['Uniswap V2 Router','swap'],
+ '0xe592427a0aece92de3edee1f18e0157c05861564':['Uniswap V3 Router','swap'],
+ '0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45':['Uniswap SwapRouter02','swap'],
+ '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad':['Uniswap Universal Router','swap'],
+ '0x1111111254eeb25477b68fb85ed929f73a960582':['1inch Router v5','swap'],
+ '0x9008d19f58aabd9ed0d60971565aa8510560ab41':['CoW Protocol Settlement','swap'],
+ '0xdef1c0ded9bec7f1a1670819833240f027b25eff':['0x Exchange Proxy','swap'],
+ '0x28c6c06298d514db089934071355e5743bf21d60':['Binance hot wallet','cex'],
+ '0x71660c4005ba85c37ccec55d0c4493e66fe775d3':['Coinbase','cex'],
+ '0x503828976d22510aad0201ac7ec88293211d23da':['Coinbase','cex'],
+ '0x2910543af39aba0cd09dbb2d50200b3e800a63d2':['Kraken','cex'],
+ '0x4dbd4fc535ac27206064b68ffcf827b0a60bab3f':['Arbitrum Inbox (bridge)','bridge'],
+ '0x99c9fc46f92e8a1c0dec1b1747d010903e884be1':['Optimism Bridge','bridge'],
+ '0x3154cf16ccdb4c6d922629664174b904d80f2c35':['Base Bridge','bridge']};
+const STABLE_SYMS=new Set(['USDC','USDT','DAI','USDS','PYUSD','FRAX','LUSD','GHO','USDC.E','USDBC','CRVUSD','FDUSD','TUSD','USDP','RLUSD','USDE','USDT0']);
+const STABLE_CONTRACTS=new Set(['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48','0xdac17f958d2ee523a2206206994597c13d831ec7','0x6b175474e89094c44da98b954eedeac495271d0f','0x833589fcd6edb6e08f4c7c32d4f71b54bda02913','0xaf88d065e77c8cc2239327c5edb3a432268e5831','0x0b2c639c533813f4aa9d7837caf62653d097ff85','0x3c499c542cef5e3811e1192ce70d8cc03d5c3359','epjfwdd5aufqssqem2qn1xzybapc8g4wegggkzwytdt1v','es9vmfrzacermjfrf4h2fyd4kconky11mcce8benwnyb']);
+const SOL_MINTS={'so11111111111111111111111111111111111111111':'SOL','so11111111111111111111111111111111111111112':'SOL','epjfwdd5aufqssqem2qn1xzybapc8g4wegggkzwytdt1v':'USDC','es9vmfrzacermjfrf4h2fyd4kconky11mcce8benwnyb':'USDT'};
+const MAJORS=new Set(['ETH','WETH','BTC','WBTC','CBBTC','SOL','WSOL','MATIC','POL','STETH','WSTETH','RETH','CBETH','ARB','OP','JITOSOL','MSOL']);
+const POLICIES=[
+ {id:'txn',n:'Flows at transaction date, balances at month-end',d:'Each transfer valued at its daily close on the day it settled; ending balances at the month-end close. Standard fair-value approach (ASU 2023-08 style).'},
+ {id:'eom',n:'Everything at month-end close',d:'Flows and balances both at the period-end price. Simplest; overstates/understates flows in volatile months.'},
+ {id:'avg',n:'Flows at monthly average, balances at month-end',d:'Flows at the average price for the month; balances at month-end. Common for management reporting and FX-style translation.'}];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const COLORS=['#107c41','var(--ink)','var(--mid)'],HEXC=['107C41','1F2A24','9AC9AD'];
+
+/* ---------- state ---------- */
+const S={files:[],wallets:[],book:{},sampleBook:{},sample:false,
+ set:{entity:'',policy:'txn',basis:'t3m',fy:1,month:'',overrides:{},opening:{},include:{}},
+ comments:{},tab:'update',cpLimit:40,spendView:'mtd',mixSel:null,burnSel:null,burnCat:null,txTags:{},sampleTx:{},pv:new Set(),contact:{name:'',email:''},lastTag:null,inboxLimit:12};
+let R=null; // computed
+let DB=null,UID=null,loaded=false,saveT=null;
+
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=h=>String(h).toLowerCase().replace(/[^a-z0-9]/g,'');
+const num=v=>{if(v==null)return NaN;const s=String(v).replace(/[$,\s]/g,'');if(s==='')return NaN;return parseFloat(s)};
+const short=a=>a&&a.length>14?a.slice(0,6)+'…'+a.slice(-4):a;
+const mkey=t=>{const d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')};
+const addM=(m,n)=>{let[y,mo]=m.split('-').map(Number);mo+=n;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return y+'-'+String(mo).padStart(2,'0')};
+const mEnd=m=>{const[y,mo]=m.split('-').map(Number);return Date.UTC(y,mo,1)-1};
+const mLabel=(m,long)=>{if(!m)return'';const[y,mo]=m.split('-').map(Number);return long?new Date(Date.UTC(y,mo-1,1)).toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}):MONTHS[mo-1]+' '+String(y).slice(2)};
+const isZero=v=>Math.abs(v)<0.5;
+function money(v,opt={}){
+  if(v==null||!isFinite(v))return 'n/a';
+  if(isZero(v))return '–';
+  const a=Math.abs(v);let s;
+  if(a>=1e9)s=(a/1e9).toFixed(2)+'B';
+  else if(a>=1e6)s=(a/1e6).toFixed(a>=1e8?0:1)+'M';
+  else if(a>=1e4)s=Math.round(a/1e3).toLocaleString('en-US')+'K';
+  else if(a>=1e3)s=(a/1e3).toFixed(1)+'K';
+  else s=a.toFixed(0);
+  s='$'+s;return v<0?'('+s+')':s}
+function pct(cur,pri){
+  if(cur==null||pri==null||!isFinite(cur)||!isFinite(pri)||isZero(pri)||(cur<0)!==(pri<0)&&!isZero(cur))return 'n.m.';
+  const p=(cur-pri)/Math.abs(pri)*100;if(Math.abs(p)>999)return 'n.m.';
+  const s=Math.abs(p).toFixed(1)+'%';return p<0?'('+s+')':s}
+const share=(v,t)=>!t||isZero(t)?'–':(v/t*100).toFixed(1)+'%';
+function qtyF(q){const a=Math.abs(q);const d=a>=1000?0:a>=1?2:4;const s=a.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:a>=1000?0:Math.min(d,2)});return q<0?'('+s+')':s}
+function priceF(p){if(p==null||!isFinite(p))return 'n/a';return '$'+(p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):p.toPrecision(4))}
+const moF=v=>v==null?'n.m.':v===Infinity?'n.m.':v.toFixed(1);
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3200)}
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;text=text.replace(/^﻿/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);if(row.some(x=>x!==''))rows.push(row)}
+  return rows}
+function parseTime(unix,dt){
+  const u=num(unix);if(isFinite(u)&&u>1e8)return u>1e12?u:u*1000;
+  if(dt){let s=String(dt).trim();if(/^\d{4}-\d{2}-\d{2} \d/.test(s))s=s.replace(' ','T');if(/^\d{4}-\d{2}-\d{2}(T[\d:.]+)?$/.test(s))s+=(s.length===10?'T00:00:00':'')+'Z';const t=Date.parse(s);if(isFinite(t))return t}
+  return NaN}
+
+function detect(name,text,mapping){
+  const rows=parseCSV(text);if(rows.length<2)return {name,error:'No rows found'};
+  const raw=rows[0],H=raw.map(norm),idx=(...c)=>{for(const x of c){const i=H.indexOf(x);if(i>=0)return i}return -1},
+    pre=p=>H.findIndex(h=>h.startsWith(p));
+  const body=rows.slice(1);
+  const iHash=idx('transactionhash','txhash','txnhash','hash','signature','txid'),iUnix=idx('unixtimestamp','blocktime','timestamp'),
+    iDt=idx('datetimeutc','humantime','datetime','date','time'),iFrom=idx('from','fromaddress','sender'),iTo=idx('to','toaddress','receiver','recipient');
+  const out=[];let kind,chain='EVM';
+  if(mapping){kind='Mapped columns';
+    for(const r of body){const t=parseTime(null,r[mapping.date]);const q=num(r[mapping.amount]);if(!isFinite(t)||!isFinite(q)||q===0)continue;
+      const sym=String(r[mapping.token]||'TOKEN').trim().toUpperCase();
+      out.push({t,hash:mapping.hash>=0?r[mapping.hash]:'',from:low(r[mapping.from]),to:low(r[mapping.to]),sym,tk:sym+'|'+sym.toLowerCase(),contract:'',qty:Math.abs(q),usd:mapping.usd>=0?Math.abs(num(r[mapping.usd]))||null:null,kind:'xfer'})}
+    return {name,kind,chain:'Custom',rows:out}}
+  if(H.includes('tokenid')||H.includes('tokenidd'))return {name,error:'NFT transfer export: not supported, export ERC-20 token transfers instead'};
+  const iTV=idx('tokenvalue','value','quantity'),iSym=idx('tokensymbol','symbol'),iCon=idx('contractaddress','tokenaddress'),iUsdTx=idx('usdvaluedayoftx','historicalvalueusd'),iName=idx('tokenname');
+  const iVin=pre('valuein'),iVout=pre('valueout');
+  if(iVin>=0&&iVout>=0&&iFrom>=0){ // Etherscan normal / internal
+    const nat=(raw[iVin].match(/\(([^)]+)\)/)||[])[1]||'ETH',N=nat.toUpperCase();
+    const iFee=H.findIndex(h=>h.startsWith('txnfee')&&!h.includes('usd')),iFeeU=H.findIndex(h=>h.startsWith('txnfee')&&h.includes('usd')),
+      iHP=pre('historicalprice'),iSt=idx('status'),internal=H.includes('parenttxfrom')||H.includes('parenttxto');
+    kind=internal?'Etherscan internal txns':'Etherscan normal txns';chain=N;
+    for(const r of body){const t=parseTime(r[iUnix],r[iDt]);if(!isFinite(t))continue;
+      const from=low(r[iFrom]),to=low(r[iTo]),hp=num(r[iHP]),err=iSt>=0&&/error|fail/i.test(r[iSt]||''),
+        vin=num(r[iVin])||0,vout=num(r[iVout])||0,v=vin||vout,hash=r[iHash]||'';
+      if(!err&&v>0)out.push({t,hash,from,to,sym:N,tk:N+'|native',contract:'native',qty:v,usd:isFinite(hp)&&hp>0?v*hp:null,kind:'xfer',native:true});
+      const fee=num(r[iFee]);if(iFee>=0&&fee>0){const fu=num(r[iFeeU]);
+        out.push({t,hash,from,to:'gas',sym:N,tk:N+'|native',contract:'native',qty:fee,usd:isFinite(fu)&&fu>0?fu:(isFinite(hp)&&hp>0?fee*hp:null),kind:'fee',native:true})}}
+    return {name,kind,chain,rows:out}}
+  if(iSym>=0&&iTV>=0&&iFrom>=0){ // Etherscan token transfers
+    kind='Etherscan token transfers';
+    for(const r of body){const t=parseTime(r[iUnix],r[iDt]);const q=num(r[iTV]);if(!isFinite(t)||!isFinite(q)||q===0)continue;
+      const sym=String(r[iSym]||'?').trim().toUpperCase(),con=low(r[iCon]||''),u=num(r[iUsdTx]);
+      out.push({t,hash:r[iHash]||'',from:low(r[iFrom]),to:low(r[iTo]),sym,tk:sym+'|'+con,contract:con,name:iName>=0?r[iName]:'',qty:Math.abs(q),usd:isFinite(u)&&u>0?u:null,kind:'xfer'})}
+    return {name,kind,chain:'EVM',rows:out}}
+  const iAmt=idx('amount','changeamount'),iFlow=idx('flow'),iVal=idx('value','valueusd','usdvalue'),iDec=idx('decimals'),iTok=idx('tokenaddress','token','mint');
+  if(iAmt>=0&&(iFrom>=0||iFlow>=0)&&(H.includes('signature')||H.includes('blocktime')||H.includes('humantime'))){ // Solscan
+    kind='Solscan transfers';
+    for(const r of body){const t=parseTime(r[iUnix],r[iDt]);let a=String(r[iAmt]||'').replace(/,/g,'');let q=parseFloat(a);if(!isFinite(t)||!isFinite(q)||q===0)continue;
+      const dec=num(r[iDec]);if(iDec>=0&&isFinite(dec)&&dec>0&&!a.includes('.'))q=q/10**dec;
+      const mint=String(r[iTok]||'').trim(),ml=mint.toLowerCase(),sym=SOL_MINTS[ml]||(iSym>=0&&r[iSym]?String(r[iSym]).toUpperCase():(mint?short(mint):'SOL'));
+      const u=num(r[iVal]);const native=sym==='SOL';
+      out.push({t,hash:r[iHash]||'',from:low(r[iFrom]),to:low(r[iTo]),sym,tk:native?'SOL|native':sym+'|'+ml,contract:native?'native':ml,qty:Math.abs(q),usd:isFinite(u)&&u>0?u:null,kind:'xfer',native})}
+    return {name,kind,chain:'Solana',rows:out}}
+  return {name,needsMap:true,headers:raw,text}}
+function low(a){a=String(a||'').trim();return a.startsWith('0x')?a.toLowerCase():a}
+
+/* ---------- engine ---------- */
+function effBook(){return S.sample?S.sampleBook:S.book}
+function effTx(){return S.sample?S.sampleTx:S.txTags}
+const txKey=(r,cp)=>[r.hash,cp,r.tk,r.qty].join('|');
+function labelOf(a){const b=effBook()[a];if(b&&b.label)return b.label;if(KNOWN[a])return KNOWN[a][0];if(a==='gas')return 'Network fees';if(/^0x0{40}$/.test(a))return 'Null address (mint/burn)';return short(a)}
+
+function compute(){
+  const W=new Set(S.wallets.map(low)),book=effBook(),txt=effTx();
+  const all=[],seen=new Set();
+  for(const f of S.files)if(f.rows)for(const r of f.rows){const k=[r.hash,r.from,r.to,r.tk,r.qty,r.kind].join('~');if(seen.has(k))continue;seen.add(k);all.push(r)}
+  all.sort((a,b)=>a.t-b.t);
+  // swap heuristic by hash
+  const byHash={};
+  for(const r of all){if(r.kind!=='xfer'||!r.hash)continue;const d=W.has(r.to)&&!W.has(r.from)?'in':W.has(r.from)&&!W.has(r.to)?'out':null;if(!d)continue;(byHash[r.hash]??={in:new Set(),out:new Set()})[d].add(r.tk)}
+  const tokens={},flows=[];
+  for(const r of all){
+    const fw=W.has(r.from),tw=W.has(r.to);let dir,cp;
+    if(r.kind==='fee'){if(!fw)continue;dir='out';cp='gas'}
+    else if(fw&&tw){dir='int';cp=r.to}else if(tw){dir='in';cp=r.from}else if(fw){dir='out';cp=r.to}else continue;
+    const T=tokens[r.tk]??={tk:r.tk,sym:r.sym,contract:r.contract,native:!!r.native,implied:[],hasUsd:false};
+    if(r.usd&&r.qty>0){T.implied.push([r.t,r.usd/r.qty]);T.hasUsd=true}
+    let cat,src;
+    if(r.kind==='fee'){cat='gas';src='auto'}
+    else if(dir==='int'){cat='int';src='auto'}
+    else if(txt[txKey(r,cp)]?.cat){cat=txt[txKey(r,cp)].cat;src='tx'}
+    else if(book[cp]?.cat){cat=book[cp].cat;src='tagged'}
+    else if(KNOWN[cp]){cat=KNOWN[cp][1];src='auto'}
+    else{const h=byHash[r.hash];if(h&&h.in.size&&h.out.size&&[...h.in].some(x=>!h.out.has(x))){cat='swap';src='pair'}else{cat=dir==='in'?'unc_in':'unc_out';src='none'}}
+    flows.push({...r,m:mkey(r.t),dir,cp,cat,src})}
+  for(const T of Object.values(tokens)){
+    T.stable=STABLE_SYMS.has(T.sym)&&(STABLE_CONTRACTS.has(T.contract)||T.hasUsd);
+    T.group=T.stable?'Stablecoins':(MAJORS.has(T.sym)||T.native)?'Native & majors':'Other tokens';
+    const inc=S.set.include[T.tk];T.inc=inc!=null?inc:(T.native||T.stable||T.hasUsd||!!S.set.overrides[T.tk]);
+    T.implied.sort((a,b)=>a[0]-b[0])}
+  const fl=flows.filter(f=>tokens[f.tk].inc);
+  const months=[...new Set(flows.map(f=>f.m))].sort();
+  return {flows:fl,allFlows:flows,tokens,months,W}}
+
+function priceEOM(T,m){
+  const o=S.set.overrides[T.tk]?.[m];if(o!=null&&o!=='')return {p:+o,s:'Override'};
+  if(T.stable)return {p:1,s:'Par ($1.00)'};
+  const end=mEnd(m);let last=null;for(const x of T.implied){if(x[0]<=end)last=x;else break}
+  if(last){const d=new Date(last[0]);return {p:last[1],s:'Explorer, last txn '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+(mkey(last[0])!==m?' '+String(d.getUTCFullYear()).slice(2):'')}}
+  return {p:null,s:'No price'}}
+function priceAvg(T,m){
+  if(T.stable)return 1;const v=T.implied.filter(x=>mkey(x[0])===m);
+  const o=S.set.overrides[T.tk]?.[m];
+  if(v.length&&(o==null||o===''))return v.reduce((a,x)=>a+x[1],0)/v.length;
+  return priceEOM(T,m).p}
+
+function analyze(){
+  const C=compute();const {flows,tokens,months}=C;
+  if(!months.length){R={empty:true};return}
+  const today=new Date(),curM=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+  let M=S.set.month;if(!M||!months.includes(M)){const done=months.filter(m=>m<curM);M=done.length?done[done.length-1]:months[months.length-1];S.set.month=M}
+  const P=addM(M,-1);
+  const fyStart=(()=>{const[y,mo]=M.split('-').map(Number);const s=S.set.fy;return (mo>=s?y:y-1)+'-'+String(s).padStart(2,'0')})();
+  const ytdMs=[];for(let m=fyStart;m<=M;m=addM(m,1))ytdMs.push(m);
+  // values
+  const flag={fallback:0,noprice:0};
+  const val=f=>{const T=tokens[f.tk];if(!T.inc)return 0;const pol=S.set.policy;
+    if(pol==='txn'){if(f.usd)return f.usd;if(T.stable)return f.qty;const p=priceEOM(T,f.m).p;if(p!=null){flag.fallback++;return f.qty*p}flag.noprice++;return 0}
+    const p=pol==='eom'?priceEOM(T,f.m).p:priceAvg(T,f.m);if(p==null){flag.noprice++;return 0}return f.qty*p};
+  const agg={};// month -> cat -> signed
+  for(const f of flows){if(f.cat==='int'||f.cat==='excl')continue;const v=val(f);f.v=v;const s=f.dir==='in'?v:-v;((agg[f.m]??={})[f.cat]??=0);agg[f.m][f.cat]+=s}
+  const catV=(cat,ms)=>ms.reduce((a,m)=>a+(agg[m]?.[cat]||0),0);
+  const grp=(g,ms)=>CATS.filter(c=>c.g===g).reduce((a,c)=>a+catV(c.id,ms),0);
+  // balances
+  const allMs=[];for(let m=months[0];m<=M;m=addM(m,1))allMs.push(m);
+  const bal=m=>{const end=mEnd(m),q={};
+    for(const tk in tokens)q[tk]=+(S.set.opening[tk]||0);
+    for(const f of flows){if(f.t>end)break;if(f.dir==='int')continue;q[f.tk]+=f.dir==='in'?f.qty:-f.qty}
+    return q};
+  const pos=m=>{const q=bal(m),rows=[];let tot=0,stab=0,neg=[];
+    for(const tk in tokens){const T=tokens[tk];if(!T.inc)continue;const qq=Math.abs(q[tk])<1e-9?0:q[tk];if(qq<-1e-6)neg.push(T.sym);
+      const pe=priceEOM(T,m);const v=pe.p!=null?qq*pe.p:0;if(qq===0)continue;rows.push({T,q:qq,p:pe.p,s:pe.s,v});tot+=v;if(T.stable)stab+=v}
+    return {rows,tot,stab,neg}};
+  const before=addM(months[0],-1);
+  const posM=pos(M),posP=P>=before?pos(P):{rows:[],tot:0,stab:0,neg:[]};
+  const fyOpenM=addM(fyStart,-1),posFY=fyOpenM>=before?pos(fyOpenM):{tot:0};
+  const netOp=ms=>grp('opin',ms)+grp('opout',ms);
+  const burnM=-netOp([M]),burnP=-netOp([P]);
+  const t3=[M,addM(M,-1),addM(M,-2)],t3p=[P,addM(P,-1),addM(P,-2)];
+  const basisV=S.set.basis==='t3m'?-netOp(t3)/3:burnM,basisP=S.set.basis==='t3m'?-netOp(t3p)/3:burnP;
+  const rw=(res,b)=>b>0.5?res/b:null;
+  const run={stab:rw(posM.stab,basisV),tot:rw(posM.tot,basisV),stabP:rw(posP.stab,basisP),totP:rw(posP.tot,basisP)};
+  const totBy={};totBy[before]=pos(before).tot;for(const m of allMs)totBy[m]=m===M?posM.tot:pos(m).tot;
+  const tv=m=>m<before?totBy[before]:(totBy[m]??0);
+  const reval=ms=>ms.reduce((a,m)=>m<months[0]?a:a+tv(m)-tv(addM(m,-1))-netOp([m])-grp('nonop',[m]),0);
+  const fyOf=m=>{const[y,mo]=m.split('-').map(Number);return (mo>=S.set.fy?y:y-1)+'-'+String(S.set.fy).padStart(2,'0')};
+  const ytdOf=m=>{const a=[];for(let x=fyOf(m);x<=m;x=addM(x,1))a.push(x);return a};
+  const trend=allMs.slice(-6);
+  const series=trend.map(m=>{const p=pos(m),nb=-netOp([m]),t3b=S.set.basis==='t3m'?-netOp([m,addM(m,-1),addM(m,-2)])/3:nb;return {m,tot:p.tot,stab:p.stab,net:nb,gross:-grp('opout',[m]),inf:grp('opin',[m]),rs:t3b>0.5?p.stab/t3b:null,rt:t3b>0.5?p.tot/t3b:null}});
+  R={C,M,P,fyStart,ytdMs,agg,catV,grp,netOp,posM,posP,posFY,burnM,burnP,basisV,run,flag,months,flows,tokens,trend,series,tv,reval,fyOf,ytdOf,pos,before}}
+
+/* ---------- table model ---------- */
+function tables(opt={}){
+  const {M,P,ytdMs,catV,grp,posM,posP,posFY}=R;const ms=[M],ps=[P];
+  const PV=opt.flat?new Set():S.pv,inY=m=>ytdMs.includes(m);
+  const cpAgg=cat=>{const o={};for(const f of R.flows){if(f.cat!==cat)continue;const s=(f.dir==='in'?1:-1)*(f.v||0);const r=o[f.cp]??={cp:f.cp,a:0,b:0,y:0};if(f.m===M)r.a+=s;if(f.m===P)r.b+=s;if(inY(f.m))r.y+=s}return Object.values(o)};
+  const txs=(cat,cp,keep)=>R.flows.filter(f=>f.cat===cat&&f.cp===cp&&keep(f)).sort((a,b)=>b.t-a.t);
+  const txLab=f=>{const d=new Date(f.t);return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} · ${qtyF(f.qty)} ${f.sym}${f.dir==='in'&&CAT[f.cat].g==='opout'?' (refund)':''}`};
+  const drill=(t,key,cat,mk,keep,tx)=>{const last=t.rows[t.rows.length-1];const list=cpAgg(cat).filter(keep).sort(key.includes('|mtd|')?(a,b)=>Math.abs(b.a)-Math.abs(a.a)||Math.abs(b.b)-Math.abs(a.b):(a,b)=>Math.abs(b.y)-Math.abs(a.y));
+    if(!list.length||opt.flat)return;last.pv=key;last.open=PV.has(key);if(!last.open)return;
+    for(const r of list.slice(0,15)){const k=key+'|'+r.cp,row=mk(labelOf(r.cp),'i2',r);row.pv=k;row.open=PV.has(k);t.rows.push(row);
+      if(row.open){const fl=txs(cat,r.cp,tx);for(const f of fl.slice(0,15))t.rows.push(tx.row(f));if(fl.length>15)t.rows.push({c:[`… ${fl.length-15} more transactions`,...Array(t.head.length-1).fill('')],cls:'i3'})}}
+    if(list.length>15)t.rows.push({c:[`… ${list.length-15} more counterparties`,...Array(t.head.length-1).fill('')],cls:'i3'})};
+  const row=(lab,cls,a,b,y)=>({c:[lab,money(a),money(b),money(a-b),pct(a,b),money(y)],cls,neg:[0,a<0,b<0,a-b<0,false,y<0]});
+  const {reval,tv,fyOf,ytdOf}=R;
+  const ex=(a,b,y)=>isZero(a)&&isZero(b)&&isZero(y);
+  // P&L
+  const t1={id:'pl',title:'Profit & loss (P&L)',sub:'Cash basis from on-chain flows; digital assets at fair value. Expenses and unfavourable variances in parentheses. USD.',head:['',mLabel(M),mLabel(P),'Var. $','Var. %','YTD'],rows:[]};
+  t1.rows.push({c:['Revenue','','','','',''],cls:'h'});
+  const plTx=Object.assign(f=>f.m===M||f.m===P||inY(f.m),{row:f=>{const s=(f.dir==='in'?1:-1)*(f.v||0);return {c:[txLab(f),f.m===M?money(s):'',f.m===P?money(s):'','','',inY(f.m)?money(s):''],cls:'i3',neg:[0,s<0&&f.m===M,s<0&&f.m===P,0,0,s<0&&inY(f.m)]}}});
+  const plMk=(l,cls,r)=>row(l,cls,r.a,r.b,r.y),plKeep=r=>!ex(r.a,r.b,r.y);
+  for(const c of CATS.filter(c=>c.g==='opin')){t1.rows.push(row(c.n,'i',catV(c.id,ms),catV(c.id,ps),catV(c.id,ytdMs)));drill(t1,'pl|'+c.id,c.id,plMk,plKeep,plTx)}
+  t1.rows.push(row('Total revenue','s',grp('opin',ms),grp('opin',ps),grp('opin',ytdMs)));
+  t1.rows.push({c:['Operating expenses','','','','',''],cls:'h'});
+  for(const c of CATS.filter(c=>c.g==='opout')){const a=catV(c.id,ms),b=catV(c.id,ps),y=catV(c.id,ytdMs);if(c.id==='unc_out'&&ex(a,b,y))continue;t1.rows.push(row(c.n,'i',a,b,y));drill(t1,'pl|'+c.id,c.id,plMk,plKeep,plTx)}
+  t1.rows.push(row('Total operating expenses','s',grp('opout',ms),grp('opout',ps),grp('opout',ytdMs)));
+  const oi=x=>grp('opin',x)+grp('opout',x);
+  t1.rows.push(row('Operating income (loss)','s',oi(ms),oi(ps),oi(ytdMs)));
+  t1.rows.push({c:['Other income (expense)','','','','',''],cls:'h'});
+  t1.rows.push(row('Gain (loss) on digital assets','i',reval(ms),reval(ps),reval(ytdMs)));
+  t1.rows.push(row('Net income (loss)','t',oi(ms)+reval(ms),oi(ps)+reval(ps),oi(ytdMs)+reval(ytdMs)));
+  const t2={id:'tp',title:'Treasury position',sub:'Month-end balances at month-end prices. USD.',head:['Asset','Quantity','Price',mLabel(M),'% of total',mLabel(P),'Var. $'],rows:[]};
+  const pv={};for(const r of posP.rows)pv[r.T.tk]=r.v;
+  for(const g of ['Stablecoins','Native & majors','Other tokens']){
+    const rs=posM.rows.filter(r=>r.T.group===g).sort((a,b)=>b.v-a.v);const prevOnly=posP.rows.filter(r=>r.T.group===g&&!rs.some(x=>x.T.tk===r.T.tk));
+    if(!rs.length&&!prevOnly.length)continue;
+    t2.rows.push({c:[g,'','','','','',''],cls:'h'});let sv=0,sp=0;
+    for(const r of rs){const p=pv[r.T.tk]||0;sv+=r.v;sp+=p;t2.rows.push({c:[symLab(r.T),qtyF(r.q),priceF(r.p),money(r.v),share(r.v,posM.tot),money(p),money(r.v-p)],cls:'i',neg:[0,r.q<0,0,r.v<0,0,0,r.v-p<0]})}
+    for(const r of prevOnly){sp+=r.v;t2.rows.push({c:[symLab(r.T),'–','',money(0),'–',money(r.v),money(-r.v)],cls:'i',neg:[0,0,0,0,0,0,true]})}
+    t2.rows.push({c:['Total '+g.toLowerCase(),'','',money(sv),share(sv,posM.tot),money(sp),money(sv-sp)],cls:'s',neg:[0,0,0,sv<0,0,sp<0,sv-sp<0]})}
+  t2.rows.push({c:['Total treasury','','',money(posM.tot),posM.tot?'100.0%':'–',money(posP.tot),money(posM.tot-posP.tot)],cls:'t',neg:[0,0,0,0,0,0,posM.tot-posP.tot<0]});
+
+  // Cash flow statement (direct)
+  const cf=(lab,cls,f)=>{const a=f(ms),b=f(ps),y=f(ytdMs);return {c:[lab,money(a),money(b),money(y)],cls,neg:[0,a<0,b<0,y<0],z:ex(a,b,y)}};
+  const cs=ids=>x=>ids.reduce((s,id)=>s+catV(id,x),0);
+  const t3={id:'cfs',title:'Statement of cash flows',sub:'Direct method; on-chain treasury as cash and cash equivalents. USD.',head:['',mLabel(M),mLabel(P),'YTD'],rows:[]};
+  const H=l=>t3.rows.push({c:[l,'','',''],cls:'h'});
+  H('Operating activities');t3.rows.push(cf('Receipts from revenue & other income','i',x=>grp('opin',x)));
+  for(const c of CATS.filter(c=>c.g==='opout')){const r=cf('Payments: '+c.n.toLowerCase(),'i',x=>catV(c.id,x));if(!r.z)t3.rows.push(r)}
+  t3.rows.push(cf('Net cash from operating activities','s',oi));
+  const sec=(t,ids,tot)=>{const rs=ids.map(id=>cf(CAT[id].n,'i',cs([id]))).filter(r=>!r.z);if(!rs.length)return;H(t);t3.rows.push(...rs,cf(tot,'s',cs(ids)))};
+  sec('Investing activities',['swap','bridge'],'Net cash from investing activities');
+  sec('Financing activities',['fin'],'Net cash from financing activities');
+  sec('Other flows',['cex','unc_in'],'Net other flows');
+  t3.rows.push(cf('Net change from flows','s',x=>oi(x)+grp('nonop',x)));
+  t3.rows.push(cf('Effect of price changes on digital assets','i',reval));
+  t3.rows.push(cf('Net change in treasury','s',x=>oi(x)+grp('nonop',x)+reval(x)));
+  const beg=[tv(addM(M,-1)),tv(addM(P,-1)),tv(addM(fyOf(M),-1))];
+  t3.rows.push({c:['Treasury, beginning of period',...beg.map(v=>money(v))],cls:''});
+  t3.rows.push({c:['Treasury, end of period',money(posM.tot),money(tv(P)),money(posM.tot)],cls:'t'});
+  // Balance sheet
+  const gv=(p,g)=>p.rows.filter(r=>r.T.group===g).reduce((a,r)=>a+r.v,0);
+  const t6={id:'bs',title:'Balance sheet',sub:'Statement of financial position at month-end; digital assets at fair value. USD.',head:['',mLabel(M),mLabel(P),'Var. $'],rows:[]};
+  const br=(l,cls,a,b)=>({c:[l,money(a),money(b),money(a-b)],cls,neg:[0,a<0,b<0,a-b<0]});
+  t6.rows.push({c:['Assets','','',''],cls:'h'},{c:['Digital assets','','',''],cls:'h'});
+  for(const g of ['Stablecoins','Native & majors','Other tokens']){const a=gv(posM,g),b=gv(posP,g);if(!ex(a,b,0))t6.rows.push(br(g,'i',a,b))}
+  t6.rows.push(br('Total assets','s',posM.tot,posP.tot));
+  t6.rows.push({c:['Liabilities','','',''],cls:'h'},{c:['Not tracked on-chain (payables, accruals)','–','–','–'],cls:'i m'},br('Total liabilities','s',0,0));
+  t6.rows.push({c:['Net assets','','',''],cls:'h'});
+  const eq=m=>{const y=ytdOf(m),b0=tv(addM(fyOf(m),-1));return {b0,ni:oi(y)+reval(y),ot:grp('nonop',y)}};
+  const eM=eq(M),eP=eq(P);
+  t6.rows.push(br('Net assets, beginning of fiscal year','i',eM.b0,eP.b0),br('Net income (loss), year to date','i',eM.ni,eP.ni),br('Contributions & other net flows, year to date','i',eM.ot,eP.ot));
+  t6.rows.push(br('Total net assets','s',eM.b0+eM.ni+eM.ot,eP.b0+eP.ni+eP.ot));
+  t6.rows.push(br('Total liabilities & net assets','t',posM.tot,posP.tot));
+  const {run,basisV}=R,bl=S.set.basis==='t3m'?'Avg monthly net burn (T3M)':'Monthly net burn (current)';
+  const zero=v=>{if(v==null)return 'n.m.';const[y,mo]=M.split('-').map(Number);const d=new Date(Date.UTC(y,mo,1));d.setUTCMonth(d.getUTCMonth()+Math.floor(v));return MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+  const t4={id:'rw',title:'Runway',sub:basisV>0.5?'Months of runway at the burn basis below.':'Net burn is zero or negative: runway not meaningful (n.m.).',head:['','Stablecoin basis','Total treasury basis'],rows:[
+    {c:['Reserves at month-end',money(posM.stab),money(posM.tot)],cls:''},
+    {c:[bl,money(basisV),money(basisV)],cls:''},
+    {c:['Runway (months)',moF(run.stab),moF(run.tot)],cls:'t'},
+    {c:['Prior month runway (months)',moF(run.stabP),moF(run.totP)],cls:'m'},
+    {c:['Implied zero-cash month',zero(run.stab),zero(run.tot)],cls:'m'}]};
+
+  const gross=-grp('opout',ms),grossP=-grp('opout',ps),grossY=-grp('opout',ytdMs),nY=ytdMs.length;
+  const ytd=S.spendView==='ytd';
+  const t5=ytd?{id:'mix',title:'Year to date spend',sub:`${mLabel(R.fyStart)} – ${mLabel(M)} (${nY} month${nY>1?'s':''}). USD.`,head:['Category','YTD','Avg / month'],rows:[]}
+    :{id:'mix',title:'Month over Month Variance',sub:`${mLabel(M,1)} vs ${mLabel(P,1)}. Unfavourable variances in parentheses. USD.`,head:['Category',mLabel(M),mLabel(P),'Var. $','Var. %'],rows:[]};
+  for(const c of CATS.filter(c=>c.g==='opout')){const a=-catV(c.id,ms),b=-catV(c.id,ps),y=-catV(c.id,ytdMs);
+    const sk='sp|'+S.spendView+'|'+c.id;
+    if(ytd){if(isZero(y))continue;t5.rows.push({c:[c.n,money(y),money(y/nY)],cls:'i',v:y,id:c.id});
+      drill(t5,sk,c.id,(l,cls,r)=>({c:[l,money(-r.y),money(-r.y/nY)],cls,neg:[0,r.y>0]}),r=>!isZero(r.y),Object.assign(f=>inY(f.m),{row:f=>{const s=(f.dir==='out'?1:-1)*(f.v||0);return {c:[txLab(f),money(s),''],cls:'i3'}}}))}
+    else{if(isZero(a)&&isZero(b))continue;t5.rows.push({c:[c.n,money(a),money(b),money(b-a),pct(-a,-b)],cls:'i',neg:[0,0,0,b-a<0,a>b],v:a,id:c.id});
+      drill(t5,sk,c.id,(l,cls,r)=>{const sa=-r.a,sb=-r.b;return {c:[l,money(sa),money(sb),money(sb-sa),pct(-sa,-sb)],cls,neg:[0,0,0,sb-sa<0,sa>sb]}},r=>!isZero(r.a)||!isZero(r.b),
+        Object.assign(f=>f.m===M||f.m===P,{row:f=>{const s=(f.dir==='out'?1:-1)*(f.v||0);return {c:[txLab(f),f.m===M?money(s):'',f.m===P?money(s):'','',''],cls:'i3'}}}))}}
+  t5.rows.push(ytd?{c:['Gross burn',money(grossY),money(grossY/nY)],cls:'t'}:{c:['Gross burn',money(gross),money(grossP),money(grossP-gross),pct(-gross,-grossP)],cls:'t',neg:[0,0,0,grossP-gross<0,gross>grossP]});
+  return {t1,t2,t3,t4,t5,t6,gross}}
+function symLab(T){const dup=Object.values(R.tokens).filter(x=>x.sym===T.sym&&x.inc).length>1;return T.sym+(dup&&T.contract!=='native'?' ('+short(T.contract)+')':'')}
+
+/* ---------- prompts ---------- */
+function prompts(tb){
+  const {M,P,catV,grp,posM,run,flag,flows}=R;
+  const gM=-grp('opout',[M]),gP=-grp('opout',[P]);const out={sum:[],burn:[],run:[],tre:[],flags:[],rev:[]};{const rM=grp('opin',[M]),rP=grp('opin',[P]);out.rev.push(isZero(rP)?`Revenue was ${money(rM)} this month. What are the main sources and how recurring are they?`:`Revenue ${rM>=rP?'grew':'fell'} ${pct(rM,rP).replace(/[()]/g,'')} to ${money(rM)}. What drove it, and what's the outlook for next quarter?`,'Any new revenue lines, pricing changes or large customers to call out?')}
+  // largest category mover
+  let mv=null;for(const c of CATS.filter(c=>c.g==='opout')){const d=-catV(c.id,[M])+catV(c.id,[P]);if(!mv||Math.abs(d)>Math.abs(mv.d))mv={c,d}}
+  const ch=gP?((gM-gP)/Math.abs(gP)*100):0;
+  out.sum.push('What were the 2–3 most important things that happened this month (shipped, signed, hired, governance)?','What is the one ask of the board or investors?');
+  if(Math.abs(ch)>=10&&mv)out.burn.push(`Gross burn ${ch>0?'rose':'fell'} ${Math.abs(ch).toFixed(0)}% vs ${mLabel(P)} (${money(gM-gP)}), mostly ${mv.c.n.toLowerCase()} (${money(mv.d)}). What drove it, and is it recurring?`);
+  else out.burn.push(`Gross burn was within 10% of ${mLabel(P)}. Any planned changes (hires, contracts, grant rounds) the board should expect?`);
+  const inM=grp('opin',[M]);if(!isZero(inM))out.burn.push(`Operating inflows were ${money(inM)}. What's the outlook for revenue and fees next quarter?`);
+  if(run.stab!=null){out.run.push(`Stablecoin runway is ${run.stab.toFixed(1)} months${run.stabP!=null?` (${run.stabP.toFixed(1)} last month)`:''}; total-treasury runway is ${run.tot.toFixed(1)}. Is the gap a risk worth managing?`);
+    if(run.stab<12)out.run.push('Stablecoin runway is under 12 months. What is the funding, conversion or cost plan?');
+    else if(run.stab<18)out.run.push('Stablecoin runway is under 18 months. When will you decide on conversions or a raise?')}
+  else out.run.push('Net burn is zero or negative this period. Is that sustainable, or driven by one-off inflows?');
+  const vol=posM.rows.filter(r=>!r.T.stable).sort((a,b)=>b.v-a.v)[0];
+  if(vol&&posM.tot>0)out.tre.push(`${vol.T.sym} is ${(vol.v/posM.tot*100).toFixed(0)}% of treasury. Describe the diversification or hedging policy and any planned conversions.`);
+  out.tre.push('Any changes to custody, signers, or where funds are held?');
+  const unc=flows.filter(f=>f.m===M&&f.cat==='unc_out');const uv=unc.reduce((a,f)=>a+(f.v||0),0);
+  if(unc.length)out.flags.push(`${money(uv)} of outflows across ${unc.length} transaction${unc.length>1?'s':''} are uncategorized and counted as operating spend. Tag them in step 2.`);
+  const ui=flows.filter(f=>f.m===M&&f.cat==='unc_in');if(ui.length)out.flags.push(`${ui.length} inflow${ui.length>1?'s are':' is'} uncategorized and not offsetting burn.`);
+  if(flag.fallback)out.flags.push(`${flag.fallback} transfer${flag.fallback>1?'s':''} had no explorer USD value and were priced at month-end instead.`);
+  if(flag.noprice)out.flags.push(`${flag.noprice} transfer${flag.noprice>1?'s':''} of included tokens have no price and are valued at $0. Add an override in step 2.`);
+  if(posM.neg.length)out.flags.push(`Negative balance for ${[...new Set(posM.neg)].join(', ')}: the export likely starts mid-history. Enter an opening balance in step 2.`);
+  return out}
+
+/* ---------- render: update ---------- */
+function tblHTML(t){
+  return `<table class="ftbl ${t.id==='rw'?'stack':''}"><caption>${esc(t.title)}<small>${esc(t.sub)}</small></caption><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+    t.rows.map(r=>`<tr class="${r.cls||''}${r.pv?' pvr':''}"${r.pv?` data-pv="${esc(r.pv)}" tabindex="0" aria-expanded="${!!r.open}"`:''}>${r.c.map((c,i)=>`<td${r.neg&&r.neg[i]?' class="neg"':''}>${i===0&&r.pv?`<span class="cr">${r.open?'▾':'▸'}</span>`:''}${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function cmHTML(key,title,list){
+  const k=S.set.month+':'+key;return `<div class="cm"><label for="cm-${key}">${esc(title)}</label><ul>${list.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><textarea id="cm-${key}" data-cm="${key}" placeholder="Write commentary…">${esc(S.comments[k]||'')}</textarea></div>`}
+
+function spark(vals,color){const v=vals.map(x=>x==null?NaN:x);const ok=v.filter(isFinite);if(ok.length<2)return '';const mn=Math.min(...ok),mx=Math.max(...ok),r=mx-mn||1,n=v.length;
+  const pts=v.map((x,i)=>isFinite(x)?`${(i/(n-1)*100).toFixed(1)},${(28-(x-mn)/r*24).toFixed(1)}`:null).filter(Boolean);
+  return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${pts[pts.length-1].split(',')[0]}" cy="${pts[pts.length-1].split(',')[1]}" r="2.5" fill="${color}" vector-effect="non-scaling-stroke"/></svg>`}
+function chip(cur,pri,goodUp){const t=pct(cur,pri);if(t==='n.m.')return `<span class="chip n">n.m.</span>`;const up=cur>pri,flat=Math.abs(cur-pri)/Math.abs(pri||1)<.001;
+  return `<span class="chip ${flat?'n':(up===goodUp?'g':'r')}">${flat?'':up?'▲ ':'▼ '}${t.replace(/[()]/g,'')}</span>`}
+function headline(){return `${S.set.entity||'Treasury'} · ${mLabel(R.M,1)}`}
+const SHADES={'Stablecoins':['#107c41','#2f9a5f','#5fb985','#93d0ab','#c5e7d2'],'Native & majors':['#1f2a24','#47544c','#6f7c74','#9aa59e','#c6cdc9'],'Other tokens':['#8fc2a6','#5e9479','#b6d8c5','#3f6e56','#d9ebe1']};
+function donutSVG(segs,label,sub,back){
+  const r=78,C=2*Math.PI*r,tot=segs.reduce((a,s)=>a+s.v,0)||1;let off=0;
+  const arcs=segs.map(s=>{const len=s.v/tot*C,gap=segs.length>1?Math.min(2,len*.2):0;const el=`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${s.c}" stroke-width="34" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)" ${s.key?`data-mix="${esc(s.key)}" tabindex="0" role="button" aria-label="${esc(s.n)} ${share(s.v,tot)}"`:''} class="seg-arc"><title>${esc(s.n)}: ${money(s.v)} (${share(s.v,tot)})</title></circle>`;off+=len;return el}).join('');
+  return `<div class="dwrap"><svg viewBox="0 0 200 200" class="dsvg">${arcs}</svg><div class="dc">${back?`<button class="dback" data-mix="">← All</button>`:''}<b>${money(label)}</b><span>${esc(sub)}</span></div></div>`}
+function mixHTML(){
+  const {posM}=R,sel=S.mixSel,G=['Stablecoins','Native & majors','Other tokens'];
+  if(!sel){const gs=G.map((g,i)=>({key:g,n:g,v:posM.rows.filter(r=>r.T.group===g).reduce((a,r)=>a+r.v,0),c:SHADES[g][0]})).filter(x=>x.v>0);
+    return `<div class="dn">${donutSVG(gs,posM.tot,'Total treasury')}<div class="dlist">${gs.map(x=>{const n=posM.rows.filter(r=>r.T.group===x.key).length;return `<button class="drow" data-mix="${esc(x.key)}"><i style="background:${x.c}"></i><span>${esc(x.n)}<small>${n} asset${n>1?'s':''}</small></span><span class="num">${money(x.v)}</span><span class="num">${share(x.v,posM.tot)}</span><span class="chev">›</span></button>`}).join('')}<div class="hint">Click a segment or row to see its coins</div></div></div>`}
+  const rs=posM.rows.filter(r=>r.T.group===sel).sort((a,b)=>b.v-a.v),gt=rs.reduce((a,r)=>a+r.v,0),sh=SHADES[sel];
+  const segs=rs.map((r,i)=>({n:r.T.sym,v:Math.max(0,r.v),c:sh[i%sh.length]}));
+  return `<div class="dn">${donutSVG(segs,gt,sel,1)}<div class="dlist"><div class="dhead"><button class="linkb" data-mix="">← All assets</button><span>${esc(sel)} · ${share(gt,posM.tot)} of treasury</span></div>
+    <table class="tbl mini"><thead><tr><th>Coin</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Value</th><th class="num">% of group</th></tr></thead><tbody>${rs.map((r,i)=>`<tr><td><i class="sw" style="background:${sh[i%sh.length]}"></i><b>${esc(symLab(r.T))}</b></td><td class="num">${qtyF(r.q)}</td><td class="num">${priceF(r.p)}</td><td class="num">${money(r.v)}</td><td class="num">${share(r.v,gt)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No holdings.</td></tr>'}</tbody></table></div></div>`}
+function burnHTML(){
+  const {series,M,ytdMs,flows}=R,G='#107c41',sel=S.burnSel||M,ms=sel==='ytd'?ytdMs:[sel];
+  const cmax=Math.max(1,...series.map(s=>Math.max(s.gross,s.inf)));
+  const chart=`<div class="cols">${series.map(s=>`<button class="c${sel===s.m?' on':''}" data-bm="${s.m}" aria-pressed="${sel===s.m}" aria-label="Spend in ${esc(mLabel(s.m,1))}"><small>${money(s.gross)}</small><div class="pair"><i style="height:${s.gross/cmax*100}%;background:var(--ink)"></i><i style="height:${Math.max(0,s.inf)/cmax*100}%;background:${G}"></i></div></button>`).join('')}</div>
+    <div class="xl">${series.map(s=>`<span>${esc(mLabel(s.m))}</span>`).join('')}</div>
+    <div class="lg"><span><i style="background:var(--ink)"></i>Gross burn (spend)</span><span><i style="background:${G}"></i>Revenue</span><button class="linkb${sel==='ytd'?' on':''}" data-bm="ytd">Year to date</button></div>`;
+  const op=flows.filter(f=>CAT[f.cat].g==='opout'&&ms.includes(f.m));
+  const by={};for(const f of op){const v=(f.dir==='out'?1:-1)*(f.v||0);(by[f.cat]??=0);by[f.cat]+=v}
+  const tot=Object.values(by).reduce((a,b)=>a+b,0);
+  const cats=CATS.filter(c=>c.g==='opout'&&!isZero(by[c.id]||0)).map(c=>({c,v:by[c.id]})).sort((a,b)=>b.v-a.v);
+  const fc=S.burnCat&&by[S.burnCat]!=null?S.burnCat:null;
+  const pay={};for(const f of op){if(fc&&f.cat!==fc)continue;const v=(f.dir==='out'?1:-1)*(f.v||0);const p=pay[f.cp]??={cp:f.cp,v:0,n:0,cat:f.cat};p.v+=v;p.n++}
+  const top=Object.values(pay).sort((a,b)=>b.v-a.v).slice(0,6);
+  const title=sel==='ytd'?'Year to date':mLabel(sel,1);
+  const detail=`<div class="bd"><div class="dhead"><span><b>Spend · ${esc(title)}</b></span><span class="num big">${money(tot)}</span></div>
+    ${cats.map(x=>`<button class="crow${fc===x.c.id?' on':''}" data-bcat="${x.c.id}" aria-pressed="${fc===x.c.id}"><span>${esc(x.c.n)}</span><span class="b"><i class="${x.c.id==='unc_out'?'u':''}" style="width:${tot>0?Math.max(0,x.v/tot*100):0}%"></i></span><span class="num">${money(x.v)}</span><span class="num muted">${share(x.v,tot)}</span></button>`).join('')||'<p class="muted small">No spend in this period.</p>'}
+    <div class="dhead" style="margin-top:14px"><span><b>Top payees</b>${fc?` · ${esc(CAT[fc].n)} <button class="linkb" data-bcat="">clear</button>`:''}</span></div>
+    <table class="tbl mini"><tbody>${top.map(p=>`<tr><td>${esc(labelOf(p.cp))}<div class="src">${esc(CAT[p.cat].n)} · ${p.n} txn${p.n>1?'s':''}</div></td><td class="num">${money(p.v)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="bgrid"><div>${chart}<div class="hint">Click a month to see what the spend was</div></div>${detail}</div>`}
+function revK(){
+  const {M,P,grp,ytdMs,series,flows}=R,rM=grp('opin',[M]),rP=grp('opin',[P]),rY=grp('opin',ytdMs),t3=grp('opin',[M,addM(M,-1),addM(M,-2)])/3,sp=-grp('opout',[M]);
+  const src={};for(const f of flows){if(f.m!==M||CAT[f.cat].g!=='opin')continue;const v=(f.dir==='in'?1:-1)*(f.v||0);const r=src[f.cp]??={cp:f.cp,v:0,n:0};r.v+=v;r.n++}
+  return {rM,rP,rY,t3,rr:t3*12,cover:sp>0?rM/sp:null,avgY:rY/ytdMs.length,src:Object.values(src).sort((a,b)=>b.v-a.v).slice(0,5),ser:series.map(s=>({m:s.m,v:s.inf}))}}
+function revChart(ser,slide){
+  const n=ser.length,mx=Math.max(1,...ser.map(x=>x.v)),X=i=>(i+.5)/n*100,B=v=>Math.max(0,v)/mx*82,Y=v=>100-B(v)/2;
+  const seg=ser.slice(1).map((x,i)=>{const a=ser[i],up=x.v>=a.v;return {x1:X(i),y1:Y(a.v),x2:X(i+1),y2:Y(x.v),up,p:pct(x.v,a.v),mx:(X(i)+X(i+1))/2,my:(Y(a.v)+Y(x.v))/2}});
+  return `<div class="rvc${slide?' s':''}"><div class="rvp">${ser.map((x,i)=>`<div><i style="height:${B(x.v)}%"></i></div>`).join('')}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${seg.map(s=>`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.up?'#1f2a24':'#c00000'}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="4 3"/>`).join('')}</svg>
+    ${ser.map((x,i)=>`<b class="dot" style="left:${X(i)}%;top:${Y(x.v)}%"></b>`).join('')}
+    ${seg.map(s=>`<span class="pl ${s.up?'u':'d'}" style="left:${s.mx}%;top:${s.my}%">${s.p==='n.m.'?'n.m.':(s.up?'▲ ':'▼ ')+s.p.replace(/[()]/g,'')}</span>`).join('')}</div>
+    <div class="rvx">${ser.map(x=>`<div><span>${esc(mLabel(x.m))}</span><b>${money(x.v)}</b></div>`).join('')}</div></div>`}
+function revBody(){const k=revK(),mx=Math.max(1,...k.ser.map(x=>x.v));
+  const bars=revChart(k.ser);
+  const tile=(l,v,d)=>`<div class="rt"><span>${l}</span><b>${v}</b><em>${d}</em></div>`;
+  return `<div class="bgrid"><div>${bars}<div class="hint">Monthly revenue; dashed trendlines show month-over-month change</div></div><div><div class="rts">
+    ${tile('Revenue, '+esc(mLabel(R.M)),money(k.rM),`${chip(k.rM,k.rP,true)} vs ${money(k.rP)}`)}
+    ${tile('Year to date',money(k.rY),`avg ${money(k.avgY)}/mo`)}
+    ${tile('Spend covered',k.cover==null?'n.m.':(k.cover*100).toFixed(1)+'%','revenue ÷ gross burn')}</div>
+    <div class="dhead" style="margin-top:12px"><b>Top revenue sources, ${esc(mLabel(R.M))}</b></div>
+    <table class="tbl mini"><tbody>${k.src.map(s=>`<tr><td>${esc(labelOf(s.cp))}<div class="src">${s.n} txn${s.n>1?'s':''}</div></td><td class="num">${money(s.v)}</td><td class="num muted">${share(s.v,k.rM)}</td></tr>`).join('')||'<tr><td class="muted">No revenue this month.</td></tr>'}</tbody></table></div></div>`}
+function renderUpdate(){
+  const el=$('#report');
+  if(!R||R.empty){el.innerHTML=`<div class="pnl"><h1 style="font-size:32px">Upload a block explorer CSV to start.</h1><p class="muted">Or <button class="btn" data-sample>load sample data</button> to see a finished overview.</p></div>`;return}
+  const tb=tables(),pr=prompts(tb),{M,P,posM,posP,run,basisV,series,grp,ytdMs,fyStart}=R,ser=k=>series.map(s=>s[k]);
+  const G='#107c41',K='var(--ink)';
+  const kpi=(l,v,d,sp,go,hl)=>`<button class="kpi${hl?' hl':''}" data-go2="${go}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div>${sp}</button>`;
+  const spM=-grp('opout',[M]),spP=-grp('opout',[P]),spY=-grp('opout',ytdMs);
+  let cum=0;const ytdSer=series.map(s=>s.m>=fyStart?(cum+=s.gross):null);
+  const max=Math.max(24,Math.ceil(((run.tot||0)+2)/6)*6);
+  const bar=(lab,v,k)=>{const w=v==null?0:Math.min(100,v/max*100),inside=w>45;return `<div class="rw"><div>${lab}</div><div class="bar"><i class="${k||''}" style="width:${w}%"></i><em style="${inside?`right:${100-w}%;color:#fff`:`left:calc(${w}% + 8px);right:auto`}">${v==null?'n.m.':v.toFixed(1)+' mo'}</em></div></div>`};
+  const st=max<=36?6:max<=72?12:24,ticks=Array.from({length:Math.floor(max/st)+1},(_,i)=>i*st).map(x=>`<span style="left:${x/max*100}%">${x}</span>`).join('');
+  const note=(key,title,list)=>{const k=S.set.month+':'+key,has=!!(S.comments[k]||'').trim();return `<details class="note"${has||key==='sum'?' open':''}><summary>${esc(title)}${has?' ✓':''}</summary><ul>${list.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><textarea id="cm-${key}" data-cm="${key}" placeholder="Write commentary…">${esc(S.comments[k]||'')}</textarea></details>`};
+  const pn=(cls,id,title,sub,body)=>`<div class="pnl ${cls}"${id?` id="${id}"`:''}><div class="ph"><h2>${title}${sub?` <span class="sub">· ${sub}</span>`:''}</h2></div>${body}</div>`;
+  el.innerHTML=`
+  <div class="dbar"><div><h1>Financial Health Overview</h1><div class="meta">${esc(headline())} · Unaudited · ${esc(POLICIES.find(p=>p.id===S.set.policy).n.toLowerCase())}</div></div>
+    <div class="actions"><button class="btn" id="copyEmail">${isPro()?'':LOCK}Copy for email</button><button class="btn pri" id="pdf">${isPro()?'':LOCK}Download PDF</button></div></div>
+  <div class="dash">
+  ${pr.flags.length?`<div class="alert"><b>Data checks before sending</b><ul>${pr.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${inboxItems().length?`<button class="btn" data-go="review" style="margin-top:8px;min-height:38px">Open tagging inbox (${inboxItems().length}) →</button>`:''}</div>`:''}
+  <div class="kpis">
+    ${kpi('Total treasury',money(posM.tot),`${chip(posM.tot,posP.tot,true)} vs ${esc(mLabel(P))}`,spark(ser('tot'),K),'pMix')}
+    ${kpi('Stablecoin runway',run.stab==null?'n.m.':moF(run.stab)+' mo',run.stab!=null&&run.stabP!=null?`${chip(run.stab,run.stabP,true)} vs ${moF(run.stabP)} mo`:'',spark(ser('rs'),G),'pRun',1)}
+    ${kpi('Total runway',run.tot==null?'n.m.':moF(run.tot)+' mo',run.tot!=null&&run.totP!=null?`${chip(run.tot,run.totP,true)} vs ${moF(run.totP)} mo`:'',spark(ser('rt'),K),'pRun')}
+    ${kpi('Spend, '+esc(mLabel(M)),money(spM),`${chip(spM,spP,false)} vs ${money(spP)}`,spark(ser('gross'),'var(--neg)'),'m')}
+    ${kpi('Spend, year to date',money(spY),`avg ${money(spY/ytdMs.length)}/mo · ${ytdMs.length} mo`,spark(ytdSer,K),'ytd')}
+    ${kpi('Revenue, '+esc(mLabel(M)),money(grp('opin',[M])),`${chip(grp('opin',[M]),grp('opin',[P]),true)} vs ${money(grp('opin',[P]))}`,spark(ser('inf'),G),'pRev')}
+  </div>
+  <div class="pnl">${note('sum','Executive summary',pr.sum)}</div>
+  ${pn('s7','pRun','Runway',`at ${money(basisV)}/mo ${S.set.basis==='t3m'?'T3M avg':'current'} net burn`,`${bar('Stablecoins',run.stab)}${bar('Total treasury',run.tot,'k')}<div class="ticks">${ticks}</div><div style="margin-top:14px">${tblHTML(tb.t4)}</div>${note('run','Runway commentary',pr.run)}`)}
+  ${pn('s5','pMix','Treasury mix','',`<div id="mixBody">${mixHTML()}</div>`)}
+  ${pn('','pBurn','Burn rate & spend','last '+series.length+' months',`<div id="burnBody">${burnHTML()}</div>${note('burn','Burn commentary',pr.burn)}`)}
+  ${pn('','pRev','Revenue','KPI tracker',`${revBody()}${note('rev','Revenue commentary',pr.rev)}`)}
+  <div class="pnl"><div class="ph"><h2 id="spTitle">${S.spendView==='ytd'?'Year to Date Spend':'Month over Month Variance'} <span class="sub">· by category, click to drill in</span></h2><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span><button class="linkb" data-pvall="sp">Expand all</button> · <button class="linkb" data-pvnone="sp">Collapse</button></span><div class="seg" role="group" aria-label="Spend view" style="margin:0"><button data-spend="mtd" aria-pressed="${S.spendView!=='ytd'}">MTD</button><button data-spend="ytd" aria-pressed="${S.spendView==='ytd'}">YTD</button></div></div></div><div id="spendT" class="scroll">${tblHTML(tb.t5)}</div></div>
+  <div class="pnl"><div class="ph"><h2>Profit &amp; loss (P&amp;L) <span class="sub">· cash basis, digital assets at fair value · click a line to drill in</span></h2><div><button class="linkb" data-pvall="pl">Expand all</button> · <button class="linkb" data-pvnone="pl">Collapse</button></div></div><div id="plT" class="scroll">${tblHTML(tb.t1)}</div></div>
+  ${pn('s6','','Balance sheet','month-end, fair value',`<div class="scroll">${tblHTML(tb.t6)}</div>`)}
+  ${pn('s6','','Statement of cash flows','direct method',`<div class="scroll">${tblHTML(tb.t3)}</div>`)}
+  ${pn('','','Treasury position','month-end balances at month-end prices',`<div class="scroll">${tblHTML(tb.t2)}</div>${note('tre','Treasury commentary',pr.tre)}`)}
+  <div class="pnl deckbar" style="margin:0"><div><h3>Investor report ${isPro()?'':'<span class="tag" style="background:#fff;color:#0b5d31;vertical-align:middle">Pro</span>'}</h3><p>${isPro()?'Opens a 9-slide investor deck built from these figures and your commentary, ready to review and download as an editable PowerPoint.':'Preview the first 2 slides free. The full 9-slide deck and PowerPoint download are part of Pro ($10/month, 14-day free trial).'}</p></div><button class="btn" id="deck">Generate investor report</button></div>
+  <div class="pnl small muted"><b>Notes</b><ol style="padding-left:18px;margin:6px 0 0">${notes().map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div>
+  </div>`}
+function notes(){
+  const files=S.files.filter(f=>f.rows).map(f=>`${f.name} (${f.kind})`).join('; ');
+  return [
+   `Source: ${S.sample?'sample data (illustrative only)':'block explorer exports'}${files?': '+files:''}. Treasury wallets: ${S.wallets.map(short).join(', ')||'none'}.`,
+   `Pricing: ${POLICIES.find(p=>p.id===S.set.policy).d} Transaction-date values use the explorer's USD value on the day of the transfer; stablecoins at $1.00 par; overrides as entered.`,
+   'Net burn = operating outflows less operating inflows. Swaps, exchange and bridge transfers, financing and internal transfers are non-operating and excluded from burn. Uncategorized outflows are included in burn; uncategorized inflows are not.',
+   `Runway = reserves at month-end / ${S.set.basis==='t3m'?'trailing three-month average':'current month'} net burn. n.m. = not meaningful.`,
+   'Figures in USD; K = thousands, M = millions. Negatives in parentheses. Totals may not sum due to rounding. Unaudited.']}
+
+/* ---------- exports ---------- */
+function emailHTML(){
+  const tb=tables({flat:true}),{M}=R,c=k=>S.comments[M+':'+k]||'';
+  const css='border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px';
+  const t=x=>`<p style="font-family:Arial,sans-serif;font-weight:bold;font-size:14px;margin:18px 0 4px">${esc(x.title)}</p><table style="${css}"><tr>${x.head.map((h,i)=>`<th style="text-align:${i?'right':'left'};border-bottom:1px solid #000;padding:3px 8px">${esc(h)}</th>`).join('')}</tr>${x.rows.map(r=>`<tr>${r.c.map((v,i)=>`<td style="text-align:${i?'right':'left'};padding:2px 8px;${r.cls==='h'?'font-weight:bold;padding-top:8px;':''}${r.cls?.includes('i')&&!i?'padding-left:20px;':''}${r.cls==='s'?'border-top:1px solid #000;font-weight:600;':''}${r.cls==='t'?'border-top:1px solid #000;border-bottom:3px double #000;font-weight:bold;':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const p=x=>x?`<p style="font-family:Arial,sans-serif;font-size:14px">${esc(x).replace(/\n/g,'<br>')}</p>`:'';
+  return `<div><p style="font-family:Arial,sans-serif;font-size:18px;font-weight:bold">${esc(S.set.entity||'Treasury')}: Financial Health Overview, ${esc(mLabel(M,1))}</p>${p(c('sum'))}${t(tb.t4)}${p(c('run'))}${t(tb.t1)}${p(c('burn'))}${t(tb.t5)}${t(tb.t6)}${t(tb.t3)}${t(tb.t2)}${p(c('tre'))}<p style="font-family:Arial,sans-serif;font-size:11px;color:#666">${notes().map(esc).join('<br>')}</p></div>`}
+function emailText(){
+  const tb=tables({flat:true}),{M}=R,c=k=>S.comments[M+':'+k]||'';
+  const t=x=>{const w=x.head.map((h,i)=>Math.max(h.length,...x.rows.map(r=>String(r.c[i]).length+(i===0&&r.cls?.includes('i')?2:0))));
+    const line=(cells,cls)=>cells.map((v,i)=>i?String(v).padStart(w[i]):((cls||'').includes('i')?'  ':'')+String(v).padEnd(w[0]-((cls||'').includes('i')?2:0))).join('  ');
+    return x.title.toUpperCase()+'\n'+line(x.head)+'\n'+x.rows.map(r=>line(r.c,r.cls)).join('\n')};
+  return [`${S.set.entity||'Treasury'}: Financial Health Overview, ${mLabel(M,1)}`,c('sum'),t(tb.t4),c('run'),t(tb.t1),c('burn'),t(tb.t5),t(tb.t6),t(tb.t3),t(tb.t2),c('tre'),notes().join('\n')].filter(Boolean).join('\n\n')}
+async function copyEmail(){
+  try{if(window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([emailHTML()],{type:'text/html'}),'text/plain':new Blob([emailText()],{type:'text/plain'})})])}else await navigator.clipboard.writeText(emailText());toast('Copied. Paste into Gmail or Outlook: tables keep their formatting.')}
+  catch(e){try{await navigator.clipboard.writeText(emailText());toast('Copied as plain text.')}catch(_){toast('Copy was blocked by the browser.')}}}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function pdf(){
+  const btn=$('#pdf');btn.disabled=true;btn.textContent='Building…';
+  try{
+    if(!window.jspdf){await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js')}
+    const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'pt',format:'letter'});const W=d.internal.pageSize.getWidth(),L=48;let y=54;
+    const tb=tables({flat:true}),{M,P,posM,run,burnM,burnP,basisV,posP,grp,ytdMs}=R,c=k=>S.comments[M+':'+k]||'';
+    const ensure=h=>{if(y+h>d.internal.pageSize.getHeight()-50){d.addPage();y=54}};
+    d.setFillColor(16,124,65);d.rect(0,0,W,8,'F');
+    d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(11,93,49);d.text(`${S.set.entity||'Treasury'}  ·  ${mLabel(M,1)}`,L,y);y+=24;
+    d.setTextColor(0);d.setFontSize(20);d.text('Financial Health Overview',L,y);y+=27;
+    d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(100);d.text($('.dbar .meta').textContent,L,y);y+=10;d.setDrawColor(0);d.setLineWidth(1.5);d.line(L,y,W-L,y);y+=22;
+    const spM=-grp('opout',[M]),spP=-grp('opout',[P]),spY=-grp('opout',ytdMs);const k=[['Total treasury',money(posM.tot),pct(posM.tot,posP.tot)+' vs '+mLabel(P)],['Stablecoin runway',moF(run.stab)+' mo','vs '+moF(run.stabP)+' mo prior'],['Total runway',moF(run.tot)+' mo','vs '+moF(run.totP)+' mo prior'],['Spend, '+mLabel(M),money(spM),pct(-spM,-spP)+' vs '+money(spP)],['Spend, YTD',money(spY),'avg '+money(spY/ytdMs.length)+'/mo']];
+    const kw=(W-2*L)/5;k.forEach((x,i)=>{const xx=L+i*kw;d.setFontSize(8);d.setTextColor(100);d.text(x[0],xx,y);d.setFont('helvetica','bold');d.setFontSize(16);d.setTextColor(i===1?16:0,i===1?124:0,i===1?65:0);d.text(x[1],xx,y+19);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(100);d.text(x[2],xx,y+31)});y+=64;
+    const para=(title,txt)=>{if(!txt)return;ensure(40);d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(0);d.text(title,L,y);y+=14;d.setFont('helvetica','normal');d.setFontSize(9.5);const ls=d.splitTextToSize(txt,W-2*L);for(const l of ls){ensure(13);d.text(l,L,y);y+=13}y+=8};
+    const tab=t=>{ensure(60);d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(0);d.text(t.title,L,y);d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(110);d.text(t.sub,L,y+11);
+      d.autoTable({startY:y+16,margin:{left:L,right:L},head:[t.head],body:t.rows.map(r=>r.c),theme:'plain',
+        styles:{font:'helvetica',fontSize:8.5,cellPadding:{top:2.5,bottom:2.5,left:4,right:4},textColor:20},
+        headStyles:{fontStyle:'bold',halign:'right',lineWidth:{bottom:1},lineColor:0},
+        columnStyles:{0:{halign:'left',cellWidth:'auto'}},
+        didParseCell:h=>{const r=t.rows[h.row.index];if(h.section==='head'){if(h.column.index===0)h.cell.styles.halign='left';return}
+          if(h.column.index>0)h.cell.styles.halign='right';if(!r)return;
+          if(r.cls==='h')h.cell.styles.fontStyle='bold';if(r.cls?.includes('i')&&h.column.index===0)h.cell.styles.cellPadding={top:2.5,bottom:2.5,left:14,right:4};
+          if(r.cls?.includes('m'))h.cell.styles.textColor=110;
+          if(r.cls==='s'){h.cell.styles.fontStyle='bold';h.cell.styles.lineWidth={top:.6};h.cell.styles.lineColor=0}
+          if(r.cls==='t'){h.cell.styles.fontStyle='bold';h.cell.styles.lineWidth={top:.6,bottom:2};h.cell.styles.lineColor=0}}});
+      y=d.lastAutoTable.finalY+20};
+    para('Executive summary',c('sum'));tab(tb.t4);para('Runway commentary',c('run'));tab(tb.t1);para('Burn commentary',c('burn'));tab(tb.t5);tab(tb.t6);tab(tb.t3);tab(tb.t2);para('Treasury commentary',c('tre'));
+    ensure(80);d.setFontSize(7);d.setTextColor(110);notes().forEach((n,i)=>{const ls=d.splitTextToSize((i+1)+'. '+n,W-2*L);ensure(ls.length*9);d.text(ls,L,y);y+=ls.length*9+2});
+    const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(7);d.setTextColor(140);d.text(`${S.set.entity||'Treasury'} · ${mLabel(M,1)} · Confidential · Page ${i} of ${n}`,L,d.internal.pageSize.getHeight()-24)}
+    const blob=d.output('blob'),fname=`${(S.set.entity||'Treasury').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,'-')}-financial-health-overview-${M}.pdf`;
+    const dl=await claude.use('downloads');
+    if(!dl){toast('Downloads are not available in this view.');return}
+    try{await dl.save({filename:fname,data:blob})}catch(e){if(e&&/type|data/i.test(e.message||''))await dl.save({filename:fname,data:new Uint8Array(await blob.arrayBuffer())});else throw e}
+  }catch(e){toast('PDF not saved'+(e&&e.message?': '+e.message:''))}
+  finally{btn.disabled=false;btn.textContent='Download PDF'}}
+
+
+/* ---------- investor deck (pptx) ---------- */
+async function deck(){
+  const btn=$('#deckDl');btn.disabled=true;btn.textContent='Building PowerPoint…';
+  try{
+    await loadPptx();
+    const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+    const {M,P,posM,posP,run,burnM,burnP,basisV,grp,catV,trend,ytdMs}=R,tb=tables({flat:true}),ent=S.set.entity||'Treasury';
+    pptx.author=ent;pptx.title=`${ent} investor update ${mLabel(M,1)}`;
+    const G='107C41',DG='0B5D31',INK='1F2A24',MUTE='6B746F',RED='C00000',SOFT='F2F6F3',F='Calibri',NB={type:'none'};
+    const cm=k=>(S.comments[M+':'+k]||'').trim();
+    const page=(title,sub)=>{const s=pptx.addSlide();s.background={color:'FFFFFF'};
+      s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:.12,fill:{color:G},line:{color:G}});
+      s.addText(title,{x:.5,y:.3,w:12.3,h:.7,fontFace:F,fontSize:28,bold:true,color:INK});
+      if(sub)s.addText(sub,{x:.5,y:.95,w:12.3,h:.35,fontFace:F,fontSize:13,color:MUTE});
+      s.addText(`${ent} · ${mLabel(M,1)} · Confidential · Unaudited`,{x:.5,y:7.05,w:9,h:.3,fontFace:F,fontSize:9,color:MUTE});
+      s.slideNumber={x:12.4,y:7.05,w:.5,h:.3,fontFace:F,fontSize:9,color:MUTE};return s};
+    const rows=t=>[t.head.map((x,i)=>({text:x,options:{bold:true,align:i?'right':'left',color:INK,border:[NB,NB,{type:'solid',pt:1.25,color:INK},NB]}})),
+      ...t.rows.map(r=>r.c.map((v,i)=>({text:(i===0&&(r.cls||'').includes('i')?'    ':'')+v,options:{align:i?'right':'left',bold:['h','s','t'].includes(r.cls),
+        color:r.neg&&r.neg[i]?RED:((r.cls||'').includes('m')?MUTE:INK),
+        border:[['s','t'].includes(r.cls)?{type:'solid',pt:.75,color:INK}:NB,NB,r.cls==='t'?{type:'solid',pt:2,color:INK}:NB,NB]}})))];
+    const table=(s,t,o)=>s.addTable(rows(t),{fontFace:F,fontSize:o.fs||11,rowH:o.rh||.27,margin:[2,5,2,5],autoPage:false,...o});
+    const notes=(s,title,txt,facts,o)=>{const body=txt?txt.split(/\n+/).map(t=>({text:t,options:{breakLine:true,paraSpaceAfter:6}})):facts.map(t=>({text:t,options:{bullet:true,breakLine:true,paraSpaceAfter:4}}));
+      s.addShape(pptx.ShapeType.rect,{...o,fill:{color:SOFT},line:{color:SOFT}});s.addShape(pptx.ShapeType.rect,{x:o.x,y:o.y,w:.07,h:o.h,fill:{color:G},line:{color:G}});
+      s.addText([{text:title,options:{bold:true,color:DG,fontSize:12,breakLine:true}},...body],{x:o.x+.2,y:o.y+.1,w:o.w-.35,h:o.h-.2,fontFace:F,fontSize:12,color:INK,valign:'top'})};
+    const N=slideNotes(),spM=-grp('opout',[M]),spP=-grp('opout',[P]),Ft=featPick();
+    const fnote=(s,lines)=>s.addText((Array.isArray(lines)?lines:[lines]).join('\n'),{x:.5,y:6.45,w:12.3,h:.55,fontFace:F,fontSize:8,color:'8A938E',valign:'bottom'});
+    const CM={x:8.75,y:1.5,w:4.08,h:4.85};
+    const lineOpts={fontFace:F,catAxisLabelFontFace:F,valAxisLabelFontFace:F,catAxisLabelFontSize:10,valAxisLabelFontSize:10,valGridLine:{color:'E3E3E3',size:.5}};
+    // 1 cover
+    {const s=pptx.addSlide();s.background={color:G};
+      s.addText(ent,{x:.7,y:.7,w:12,h:.5,fontFace:F,fontSize:18,bold:true,color:'DFF0E6'});
+      s.addText('Investor update',{x:.7,y:2.6,w:12,h:.9,fontFace:F,fontSize:44,bold:true,color:'FFFFFF'});
+      s.addText(mLabel(M,1),{x:.7,y:3.45,w:12,h:.7,fontFace:F,fontSize:30,color:'FFFFFF'});
+      s.addText(`Prepared ${new Date().toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'})} from on-chain data · Unaudited · Confidential`,{x:.7,y:6.6,w:12,h:.4,fontFace:F,fontSize:11,color:'DFF0E6'})}
+    // 2 executive summary: one featured metric
+    {const s=page('Executive summary',mLabel(M,1));
+      s.addText([{text:Ft.l,options:{fontSize:16,color:MUTE,bold:true,breakLine:true}},{text:Ft.v,options:{fontSize:60,bold:true,color:Ft.good?G:INK,breakLine:true}},{text:Ft.d,options:{fontSize:15,color:INK}}],{x:.5,y:1.45,w:7.9,h:2.2,fontFace:F,valign:'top'});
+      const lab=trend.map(m=>mLabel(m)),vals=Ft.ser.map(v=>v==null?0:Math.round(v*(Ft.id==='rs'||Ft.id==='rt'?10:1))/(Ft.id==='rs'||Ft.id==='rt'?10:1));
+      s.addChart(pptx.ChartType.bar,[{name:Ft.l,labels:lab,values:vals}],{x:.5,y:3.8,w:7.9,h:2.55,barDir:'col',chartColors:['C9D6CE','C9D6CE','C9D6CE','C9D6CE','C9D6CE',G].slice(-lab.length),showValue:true,dataLabelFormatCode:Ft.fmt,dataLabelFontSize:9,valAxisHidden:true,valGridLine:{style:'none'},...lineOpts,valGridLine:{style:'none'}});
+      notes(s,'Highlights',cm('sum'),[`Total treasury of ${money(posM.tot)}.`,`Stablecoin runway ${moF(run.stab)} months; total ${moF(run.tot)} months.`,`Spend of ${money(spM)} this month.`],CM);fnote(s,N.src)}
+    // 3 runway: graphic only
+    {const s=page('Runway',`${moF(run.stab)} months on stablecoins, ${moF(run.tot)} months on total treasury`);
+      s.addChart(pptx.ChartType.bar,[{name:'Runway (months)',labels:['Stablecoins','Total treasury'],values:[run.stab||0,run.tot||0]}],{x:.5,y:1.5,w:7.9,h:4.6,barDir:'bar',chartColors:[G,INK],
+        showValue:true,dataLabelFormatCode:'0.0" mo"',dataLabelFontSize:14,valAxisTitle:`Months at ${money(basisV)}/mo net burn`,showValAxisTitle:true,valAxisTitleFontSize:10,...lineOpts,catAxisLabelFontSize:13});
+      notes(s,'Runway commentary',cm('run'),[`Prior month: ${moF(run.stabP)} months (stablecoins), ${moF(run.totP)} months (total).`],CM);fnote(s,N.run)}
+    // 4 treasury position: donut + coin lists
+    {const s=page('Treasury position',`${money(posM.tot)} at ${mLabel(M,1)} month-end, ${share(posM.stab,posM.tot)} in stablecoins`);
+      const G3=['Stablecoins','Native & majors','Other tokens'],g=G3.map((x,i)=>({x,v:posM.rows.filter(r=>r.T.group===x).reduce((a,r)=>a+r.v,0),c:HEXC[i]})).filter(x=>x.v>0);
+      s.addChart(pptx.ChartType.doughnut,[{name:'Mix',labels:g.map(x=>x.x),values:g.map(x=>Math.round(x.v))}],{x:.4,y:1.35,w:3.2,h:2.6,holeSize:58,chartColors:g.map(x=>x.c),showPercent:true,showValue:false,showLegend:false,dataLabelColor:'FFFFFF',dataLabelFontSize:10,dataLabelFormatCode:'0%'});
+      s.addText([{text:money(posM.tot),options:{bold:true,fontSize:22,breakLine:true}},{text:'Total treasury',options:{fontSize:11,color:MUTE}}],{x:3.7,y:2.2,w:4.6,h:.9,fontFace:F,color:INK});
+      const cw=7.9/Math.max(1,g.length);
+      g.forEach((x,i)=>{const X=.5+i*cw,rs=posM.rows.filter(r=>r.T.group===x.x).sort((a,b)=>b.v-a.v).slice(0,8);
+        s.addShape(pptx.ShapeType.rect,{x:X,y:4.12,w:.16,h:.16,fill:{color:x.c},line:{color:x.c}});
+        s.addText([{text:x.x,options:{bold:true,breakLine:true}},{text:`${money(x.v)} · ${share(x.v,posM.tot)}`,options:{fontSize:10,color:MUTE}}],{x:X+.22,y:4.0,w:cw-.35,h:.5,fontFace:F,fontSize:12,color:INK,valign:'top'});
+        s.addTable(rs.map(r=>[{text:symLab(r.T),options:{color:INK}},{text:money(r.v),options:{align:'right',color:INK}}]),{x:X,y:4.6,w:cw-.2,fontFace:F,fontSize:10.5,rowH:.24,margin:[1,4,1,4],border:{type:'solid',pt:.5,color:'E3E8E5'},autoPage:false})});
+      notes(s,'Treasury commentary',cm('tre'),posM.rows.filter(r=>!r.T.stable).sort((a,b)=>b.v-a.v).slice(0,2).map(r=>`${r.T.sym}: ${money(r.v)} (${share(r.v,posM.tot)} of treasury).`),CM);fnote(s,N.price)}
+    // 5 burn: graphic only
+    {const s=page('Burn',`Spend ${money(spM)} in ${mLabel(M)}, ${pct(-spM,-spP)} vs ${mLabel(P)}`);const lab=trend.map(m=>mLabel(m));
+      s.addChart(pptx.ChartType.bar,[{name:'Gross burn',labels:lab,values:trend.map(m=>Math.round(-grp('opout',[m])))},{name:'Revenue',labels:lab,values:trend.map(m=>Math.round(grp('opin',[m])))}],
+        {x:.5,y:1.5,w:7.9,h:4.75,barDir:'col',barGrouping:'clustered',chartColors:[INK,G],showLegend:true,legendPos:'b',legendFontSize:10,legendFontFace:F,valAxisLabelFormatCode:'$#,##0,"K"',...lineOpts});
+      notes(s,'Burn commentary',cm('burn'),[`Gross burn ${money(spM)}; revenue ${money(grp('opin',[M]))}.`,`YTD net burn ${money(-(grp('opin',ytdMs)+grp('opout',ytdMs)))}.`],CM);fnote(s,N.burn)}
+    // 6 revenue KPI tracker
+    {const k=revK(),s=page('Revenue',`${money(k.rM)} in ${mLabel(M)}, ${pct(k.rM,k.rP)} vs ${mLabel(P)}`);
+      [['Revenue, '+mLabel(M),money(k.rM),pct(k.rM,k.rP)+' MoM'],['Year to date',money(k.rY),'avg '+money(k.avgY)+'/mo'],['Spend covered',k.cover==null?'n.m.':(k.cover*100).toFixed(1)+'%','revenue ÷ gross burn']].forEach((t,i)=>{const X=.5+i*2.65;
+        s.addShape(pptx.ShapeType.rect,{x:X,y:1.5,w:2.55,h:1.15,fill:{color:SOFT},line:{color:SOFT}});
+        s.addText([{text:t[0],options:{fontSize:9.5,color:MUTE,breakLine:true}},{text:t[1],options:{fontSize:20,bold:true,color:INK,breakLine:true}},{text:t[2],options:{fontSize:9,color:MUTE}}],{x:X+.1,y:1.52,w:2.35,h:1.1,fontFace:F,valign:'middle'})});
+      const labs=k.ser.map((x,i)=>{const pv=k.ser[i-1];if(!pv)return mLabel(x.m);const p=pct(x.v,pv.v);return mLabel(x.m)+'\n'+(p==='n.m.'?'n.m.':(x.v>=pv.v?'▲ ':'▼ ')+p.replace(/[()]/g,''))}),vals=k.ser.map(x=>Math.round(x.v));
+      s.addChart([{type:pptx.ChartType.bar,data:[{name:'Revenue',labels:labs,values:vals}],options:{chartColors:[G],barGrouping:'clustered'}},{type:pptx.ChartType.line,data:[{name:'Trend',labels:labs,values:vals.map(v=>Math.round(v/2))}],options:{chartColors:[INK],lineSize:2,lineDash:'dash',lineDataSymbol:'circle',lineDataSymbolSize:6}}],
+        {x:.5,y:2.85,w:7.9,h:3.45,showValue:false,showLegend:false,valAxisLabelFormatCode:'$#,##0,"K"',...lineOpts,catAxisLabelFontSize:9});
+      notes(s,'Revenue commentary',cm('rev'),[`Revenue ${money(k.rM)} vs ${money(k.rP)} in ${mLabel(P)}.`,...k.src.slice(0,3).map(x=>`${labelOf(x.cp)}: ${money(x.v)}.`)],CM);
+      fnote(s,'Revenue = operating inflows tagged as revenue or other income; excludes financing, swaps and transfers.')}
+    // 7 P&L
+    {const s=page('Profit & loss','Cash basis from on-chain flows; digital assets at fair value');const n=tb.t1.rows.length;
+      table(s,tb.t1,{x:.5,y:1.45,w:12.33,colW:[4.3,1.6,1.6,1.6,1.4,1.83],fs:n>18?10:11,rh:n>18?.235:.26});fnote(s,[N.price,N.units])}
+    // 8 balance sheet
+    {const s=page('Balance sheet',`Total assets ${money(posM.tot)} at ${mLabel(M,1)} month-end`);
+      table(s,tb.t6,{x:.5,y:1.5,w:12.33,colW:[6.33,2,2,2],fs:11.5,rh:.27});fnote(s,[N.liab,N.price])}
+    // 9 cash flows
+    {const s=page('Statement of cash flows','Direct method; on-chain treasury as cash and cash equivalents');const n=tb.t3.rows.length;
+      table(s,tb.t3,{x:.5,y:1.45,w:12.33,colW:[6.33,2,2,2],fs:n>20?9.5:10.5,rh:n>20?.205:.225});fnote(s,N.units)}
+    const blob=await pptx.write({outputType:'blob'});
+    const fname=`${ent.replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,'-')}-investor-report-${M}.pptx`;
+    const dl=await claude.use('downloads');if(!dl){dvMsg('Downloads are not available in this view. Open the app from its own page on claude.ai to download.',1);return}
+    try{await dl.save({filename:fname,data:blob})}catch(e){if(e&&/type|data/i.test(e.message||''))await dl.save({filename:fname,data:new Uint8Array(await blob.arrayBuffer())});else throw e}
+    dvMsg('Saved '+fname+'. Open it in PowerPoint, Keynote or Google Slides.');
+  }catch(e){dvMsg('PowerPoint not saved'+(e&&e.message?': '+e.message:'. The download may have been declined.'),1)}
+  finally{btn.disabled=false;btn.textContent='Download PowerPoint'}}
+const notes_=()=>notes();
+
+
+function redrawPV(){const tb=tables();const a=$('#plT'),b=$('#spendT');if(a)a.innerHTML=tblHTML(tb.t1);if(b)b.innerHTML=tblHTML(tb.t5)}
+function togglePV(k){S.pv.has(k)?S.pv.delete(k):S.pv.add(k);redrawPV();const el=document.querySelector(`tr[data-pv="${CSS.escape(k)}"]`);el&&el.focus({preventScroll:true})}
+
+/* ---------- investor report viewer ---------- */
+let pptxP=null;
+function loadPptx(){if(window.PptxGenJS)return Promise.resolve();return pptxP??=loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js').catch(e=>{pptxP=null;throw new Error('could not load the PowerPoint library')})}
+function dvMsg(t,err){const m=$('#dvMsg');m.textContent=t||'';m.className='dvmsg'+(err?' err':'')}
+function featOpts(){
+  const {M,P,posM,posP,run,grp,ytdMs,series}=R,spM=-grp('opout',[M]),spP=-grp('opout',[P]),spY=-grp('opout',ytdMs);let cum=0;
+  return [
+   {id:'tot',l:'Total treasury',v:money(posM.tot),cur:posM.tot,pri:posP.tot,good:true,d:`${pct(posM.tot,posP.tot)} vs ${mLabel(P)} (${money(posP.tot)})`,ser:series.map(s=>s.tot),fmt:'$#,##0.0,,"M"'},
+   {id:'rs',l:'Stablecoin runway',v:moF(run.stab)+' months',cur:run.stab,pri:run.stabP,good:true,d:`vs ${moF(run.stabP)} months in ${mLabel(P)}`,ser:series.map(s=>s.rs),fmt:'0.0'},
+   {id:'rt',l:'Total-treasury runway',v:moF(run.tot)+' months',cur:run.tot,pri:run.totP,good:true,d:`vs ${moF(run.totP)} months in ${mLabel(P)}`,ser:series.map(s=>s.rt),fmt:'0.0'},
+   {id:'sp',l:'Spend, '+mLabel(M,1),v:money(spM),cur:spM,pri:spP,good:false,d:`${pct(-spM,-spP)} vs ${money(spP)} in ${mLabel(P)}`,ser:series.map(s=>s.gross),fmt:'$#,##0,"K"'},
+   {id:'rev',l:'Revenue, '+mLabel(M,1),v:money(grp('opin',[M])),cur:grp('opin',[M]),pri:grp('opin',[P]),good:true,d:`${pct(grp('opin',[M]),grp('opin',[P]))} vs ${money(grp('opin',[P]))} in ${mLabel(P)}`,ser:series.map(s=>s.inf),fmt:'$#,##0,"K"'},
+   {id:'ytd',l:'Spend, year to date',v:money(spY),cur:null,pri:null,good:false,d:`avg ${money(spY/ytdMs.length)} per month over ${ytdMs.length} months`,ser:series.map(s=>s.m>=R.fyStart?(cum+=s.gross):null),fmt:'$#,##0,"K"'}]}
+function featPick(){const o=featOpts();if(S.feat&&S.feat!=='auto'){const f=o.find(x=>x.id===S.feat);if(f)return f}
+  return o[1]}
+function slideNotes(){const n=notes();return {src:n[0],price:n[1],burn:n[2],run:n[3],units:n[4],liab:'Liabilities such as payables and accruals are not visible on-chain; add them manually where material.'}}
+function slidesHTML(){
+  const tb=tables({flat:true}),pr=prompts(tb),{M,P,posM,run,basisV,grp,ytdMs,series}=R,ent=S.set.entity||'Treasury',cm=k=>(S.comments[M+':'+k]||'').trim(),N=slideNotes();
+  const spM=-grp('opout',[M]),spP=-grp('opout',[P]),F=featPick();
+  const ft=n=>`<div class="ft"><span>${esc(ent)} · ${esc(mLabel(M,1))} · Confidential · Unaudited</span><span>${n}</span></div>`;
+  const box=(t,txt,facts)=>`<div class="cmt cc2"><h4>${esc(t)}</h4>${txt?txt.split(/\n+/).map(x=>`<p>${esc(x)}</p>`).join(''):`<ul>${facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`}</div>`;
+  const page=(n,t,st,body,fn)=>`<div class="sl"><h3>${esc(t)}</h3><div class="st">${esc(st)}</div><div class="bd2">${body}</div>${fn?`<div class="fn">${(Array.isArray(fn)?fn:[fn]).map(esc).join('<br>')}</div>`:''}${ft(n)}</div>`;
+  const cols=(vis,cmt)=>`<div class="vc"><div class="vis">${vis}</div>${cmt}</div>`;
+  const tbl=(t,sm)=>tblHTML(t).replace('class="ftbl','class="ftbl'+(sm?' sm':''));
+  const G3=['Stablecoins','Native & majors','Other tokens'],GC=['#107c41','#1f2a24','#9ac9ad'];
+  const grpTot=G3.map((g,i)=>({g,v:posM.rows.filter(r=>r.T.group===g).reduce((a,r)=>a+r.v,0),c:GC[i]})).filter(x=>x.v>0);
+  const conic=(segs,tot)=>{let a=0;return segs.map(x=>{const s=a;a+=x.v/tot*100;return `${x.c} ${s}% ${a}%`}).join(',')};
+  const max=Math.max(24,(run.tot||0)*1.1),cmax=Math.max(1,...series.map(s=>Math.max(s.gross,s.inf)));
+  const fs=F.ser.map(x=>x==null?NaN:x),ok=fs.filter(isFinite),mn=Math.min(...ok),mx=Math.max(...ok),rg=mx-mn||1;
+  const fbars=series.map((s,i)=>`<div><small>${isFinite(fs[i])?(F.id==='rs'||F.id==='rt'?fs[i].toFixed(1):money(fs[i])):''}</small><i style="height:${isFinite(fs[i])&&mx>0?Math.max(0,fs[i])/mx*100:0}%;background:${i===series.length-1?'#107c41':'#c9d6ce'}"></i><span>${esc(mLabel(s.m))}</span></div>`).join('');
+  const s=[];
+  s.push(`<div class="sl cover"><div class="e">${esc(ent)}</div><h2>Investor update</h2><div class="m">${esc(mLabel(M,1))}</div><div class="p">Prepared ${new Date().toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'})} from on-chain data · Unaudited · Confidential</div></div>`);
+  s.push(page(2,'Executive summary',mLabel(M,1),cols(`<div class="feat"><span>${esc(F.l)}</span><b style="color:${F.good?'#107c41':'#1f2a24'}">${esc(F.v)}</b><em>${esc(F.d)}</em></div><div class="fb">${fbars}</div>`,
+    box('Highlights',cm('sum'),[`Total treasury of ${money(posM.tot)}.`,`Stablecoin runway ${moF(run.stab)} months; total ${moF(run.tot)} months.`,`Spend of ${money(spM)} this month.`])),N.src));
+  s.push(page(3,'Runway',`${moF(run.stab)} months on stablecoins, ${moF(run.tot)} months on total treasury`,cols(`${[['Stablecoins',run.stab,''],['Total treasury',run.tot,'k']].map(x=>`<div class="rbar"><div>${x[0]}</div><div><i class="${x[2]}" style="width:${x[1]==null?0:Math.min(100,x[1]/max*100)}%"></i><em>${x[1]==null?'n.m.':x[1].toFixed(1)+' mo'}</em></div></div>`).join('')}<div class="rax">${Array.from({length:Math.floor(max/12)+1},(_,i)=>`<span style="left:${i*12/max*100}%">${i*12}</span>`).join('')}</div><div class="st" style="margin-top:2.6cqw">Months of runway at ${money(basisV)}/mo ${S.set.basis==='t3m'?'trailing 3-month average':'current'} net burn</div>`,
+    box('Runway commentary',cm('run'),[`Prior month: ${moF(run.stabP)} months (stablecoins), ${moF(run.totP)} months (total).`])),N.run));
+  s.push(page(4,'Treasury position',`${money(posM.tot)} at ${mLabel(M,1)} month-end, ${share(posM.stab,posM.tot)} in stablecoins`,cols(`<div class="tp"><div class="dnut sm2" style="background:conic-gradient(${conic(grpTot,posM.tot||1)})"><div>${money(posM.tot)}<span>Total</span></div></div>
+    <div class="gl">${grpTot.map(x=>`<div><div class="gh"><i style="background:${x.c}"></i>${esc(x.g)}<b>${money(x.v)} · ${share(x.v,posM.tot)}</b></div>${posM.rows.filter(r=>r.T.group===x.g).sort((a,b)=>b.v-a.v).map(r=>`<div class="cr2"><span>${esc(symLab(r.T))}</span><span>${money(r.v)}</span></div>`).join('')}</div>`).join('')}</div></div>`,
+    box('Treasury commentary',cm('tre'),posM.rows.filter(r=>!r.T.stable).sort((a,b)=>b.v-a.v).slice(0,2).map(r=>`${r.T.sym}: ${money(r.v)} (${share(r.v,posM.tot)} of treasury).`))),N.price));
+  s.push(page(5,'Burn',`Spend ${money(spM)} in ${mLabel(M)}, ${pct(-spM,-spP)} vs ${mLabel(P)}`,cols(`<div class="cc">${series.map(x=>`<div><small>${money(x.gross)}</small><div class="pr"><i style="height:${x.gross/cmax*100}%;background:#1f2a24"></i><i style="height:${Math.max(0,x.inf)/cmax*100}%;background:#107c41"></i></div></div>`).join('')}</div><div class="xl2">${series.map(x=>`<span>${esc(mLabel(x.m))}</span>`).join('')}</div><div class="st">■ Gross burn &nbsp; <span style="color:#107c41">■</span> Revenue</div>`,
+    box('Burn commentary',cm('burn'),[`Gross burn ${money(spM)}; revenue ${money(grp('opin',[M]))}.`,`YTD net burn ${money(-(grp('opin',ytdMs)+grp('opout',ytdMs)))}.`])),N.burn));
+  {const k=revK(),mx=Math.max(1,...k.ser.map(x=>x.v));
+  s.push(page(6,'Revenue',`${money(k.rM)} in ${mLabel(M)}, ${pct(k.rM,k.rP)} vs ${mLabel(P)}`,cols(`<div class="rk">${[['Revenue, '+mLabel(M),money(k.rM),pct(k.rM,k.rP)+' MoM'],['Year to date',money(k.rY),'avg '+money(k.avgY)+'/mo'],['Spend covered',k.cover==null?'n.m.':(k.cover*100).toFixed(1)+'%','revenue ÷ gross burn']].map(t=>`<div><span>${esc(t[0])}</span><b>${esc(t[1])}</b><em>${esc(t[2])}</em></div>`).join('')}</div>
+    ${revChart(k.ser,1)}`,
+    box('Revenue commentary',cm('rev'),[`Revenue ${money(k.rM)} vs ${money(k.rP)} in ${mLabel(P)}.`,...k.src.slice(0,3).map(s=>`${labelOf(s.cp)}: ${money(s.v)}.`)])),'Revenue = operating inflows tagged as revenue or other income; excludes financing, swaps and transfers.'))}
+  s.push(page(7,'Profit & loss','Cash basis from on-chain flows; digital assets at fair value',tbl(tb.t1,tb.t1.rows.length>18),[N.price,N.units]));
+  s.push(page(8,'Balance sheet',`Total assets ${money(posM.tot)} at ${mLabel(M,1)} month-end`,tbl(tb.t6),[N.liab,N.price]));
+  s.push(page(9,'Statement of cash flows','Direct method; on-chain treasury as cash and cash equivalents',tbl(tb.t3,true),N.units));
+  return s}
+let dvI=0;
+function openDeck(){
+  if(!R||R.empty){toast('Upload data first.');return}
+  const s=slidesHTML(),tr=$('#dvTrack');const pro=isPro();tr.innerHTML=s.map((x,i)=>`<div class="dvs${!pro&&i>=2?' lk':''}" aria-label="Slide ${i+1} of ${s.length}">${x}${!pro&&i>=2?`<div class="lko"><div><b>Unlock the full investor report</b><span>${s.length-2} more slides with runway, treasury, burn, revenue, P&amp;L, balance sheet and cash flows.</span><button class="btn pri" data-upgrade>${S.plan.trialStart?'Upgrade to Pro':'Start free trial'}</button></div></div>`:''}</div>`).join('');$('#deckDl').innerHTML=(pro?'':LOCK)+'Download PowerPoint';
+  $('#dvFeat').innerHTML=featOpts().map(o=>`<option value="${o.id}">${esc(o.l)}${o.id==='rs'?' (default)':''}</option>`).join('');S.feat=S.featSel||'rs';$('#dvFeat').value=S.feat;
+  $('#dvSub').textContent=`${S.set.entity||'Treasury'} · ${mLabel(R.M,1)} · ${s.length} slides`;dvMsg('');
+  $('#deckView').hidden=false;document.body.style.overflow='hidden';dvI=0;tr.scrollLeft=0;dvCount();$('#deckDl').focus();
+  loadPptx().catch(()=>{})}
+function closeDeck(){$('#deckView').hidden=true;document.body.style.overflow='';$('#deck')?.focus()}
+function dvCount(){const n=$('#dvTrack').children.length;$('#dvCount').textContent=`${dvI+1} / ${n}`}
+function dvGo(d){const tr=$('#dvTrack'),n=tr.children.length;dvI=Math.max(0,Math.min(n-1,dvI+d));tr.scrollTo({left:dvI*tr.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});dvCount()}
+
+/* ---------- plan / paywall ---------- */
+const PRICE='$10/month',TRIAL_DAYS=14,LOCK='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true" style="margin-right:2px"><rect x="1" y="6" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+S.plan={status:'free',trialStart:0};S.payLink='';S.owner=false;
+function trialLeft(){if(S.plan.status!=='trial')return 0;return Math.max(0,Math.ceil((S.plan.trialStart+TRIAL_DAYS*864e5-Date.now())/864e5))}
+function isPro(){return S.plan.status==='pro'||trialLeft()>0}
+async function savePlan(){const d={status:S.plan.status,trialStart:S.plan.trialStart||0};
+  if(DB&&UID){try{await DB.doc(`data/users/${UID}/plan`).set(d)}catch(e){}}else try{localStorage.setItem('tug.plan',JSON.stringify(d))}catch(e){}}
+async function loadPlan(){
+  try{if(DB&&UID){const [p,c]=await Promise.all([DB.doc(`data/users/${UID}/plan`).get(),DB.doc('config/pricing').get()]);if(p.exists)S.plan={...S.plan,...p.data()};if(c.exists)S.payLink=c.data().link||''}
+    else{const p=JSON.parse(localStorage.getItem('tug.plan')||'null');if(p)S.plan={...S.plan,...p}}}catch(e){}
+  try{const u=await claude.use('user');S.owner=!!(u&&await u.isOwner())}catch(e){}
+  planUI()}
+function planUI(){const b=$('#planBadge');if(!b)return;const t=trialLeft();
+  b.textContent=S.plan.status==='pro'?'Pro':t?`Pro trial · ${t} day${t>1?'s':''} left`:S.plan.status==='trial'?'Trial ended · Upgrade':'Free · Upgrade';
+  b.classList.toggle('on',isPro());
+  if(S.tab==='update')renderUpdate();if(S.tab==='review')renderInbox()}
+function paywall(feature){
+  const t=trialLeft(),used=!!S.plan.trialStart,link=/^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(S.payLink)?S.payLink:'';
+  const m=$('#pw');m.querySelector('.pwc').innerHTML=`<button class="pwx" id="pwClose" aria-label="Close">×</button>
+    <div class="kick">${feature?esc(feature)+' is a Pro feature':'Financial Health Overview Pro'}</div>
+    <h2>Pro <span>${PRICE}</span></h2>
+    <p class="muted">The dashboard, tagging and financial statements stay free. Pro adds the outputs you send to investors and the board.</p>
+    <ul class="pwl"><li><b>Investor report</b> 9-slide deck built from your data and commentary, with editable PowerPoint download</li><li><b>PDF & email-ready exports</b> board-ready PDF and tables that paste cleanly into Gmail or Outlook</li><li><b>Email alerts for each transaction</b> your finance contact gets a "what was this?" email to tag it on the spot <span class="tag">Launching soon</span></li></ul>
+    ${S.plan.status==='pro'?`<p><b>You're on Pro.</b> Thanks for subscribing.</p>`:`<div class="pwa">
+      ${!used?`<button class="btn pri" id="pwTrial">Start ${TRIAL_DAYS}-day free trial</button>`:t?`<span class="tag">Trial: ${t} day${t>1?'s':''} left</span>`:`<span class="tag err">Your free trial has ended</span>`}
+      ${link?`<a class="btn${used?' pri':''}" href="${esc(link)}" target="_blank" rel="noopener">Subscribe · ${PRICE}</a>`:`<span class="small muted">Paid plans open soon${S.owner?' (add your Stripe link below)':''}. Want early access? Email <a href="mailto:yuval@yuvalis.xyz?subject=Financial%20Health%20Overview%20Pro">yuval@yuvalis.xyz</a>.</span>`}
+    </div>${link?`<p class="small muted">Paid already? <button class="linkb" id="pwActivate">Activate Pro on this account</button></p>`:''}`}
+    <p class="small muted">No card needed for the trial.${link?' Cancel anytime from your Stripe receipt.':''}</p>
+    ${S.owner?`<details class="pwo"><summary>Owner settings</summary><label class="small">Stripe Payment Link for ${PRICE}<input type="text" id="pwLink" value="${esc(S.payLink)}" placeholder="https://buy.stripe.com/…"></label><button class="btn" id="pwSaveLink" style="min-height:40px;margin-top:6px">Save link</button><p class="small muted">Only you see this. Activation is honour-based until a payment webhook backend verifies subscriptions.</p></details>`:''}`;
+  m.hidden=false;m.querySelector('#pwTrial,#pwClose')?.focus()}
+function startTrial(){if(S.plan.trialStart)return;S.plan={status:'trial',trialStart:Date.now()};savePlan();$('#pw').hidden=true;planUI();toast(`Pro trial started: ${TRIAL_DAYS} days.`);if(!$('#deckView').hidden)openDeck()}
+function activatePro(){S.plan={...S.plan,status:'pro'};savePlan();$('#pw').hidden=true;planUI();toast('Pro activated. Thank you!');if(!$('#deckView').hidden)openDeck()}
+async function saveLink(){const v=$('#pwLink').value.trim();if(v&&!/^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(v)){toast('Use a Stripe Payment Link (https://buy.stripe.com/…).');return}
+  S.payLink=v;if(DB){try{await DB.doc('config/pricing').set({link:v});toast('Payment link saved.')}catch(e){toast('Could not save the link.')}}else toast('Saved for this session only.');paywall()}
+/* ---------- tagging inbox ---------- */
+const OUT_CH=['pay','ven','grant','oop','swap','cex','bridge','int','excl'],IN_CH=['rev','oinc','fin','swap','cex','bridge','int','excl'];
+const SHORTN={pay:'Payroll',ven:'Vendor',grant:'Grant',oop:'Other opex',swap:'Swap',cex:'Exchange',bridge:'Bridge',int:'Internal',excl:'Ignore',rev:'Revenue',oinc:'Other income',fin:'Financing'};
+function inboxItems(){if(!R||R.empty)return [];return R.flows.filter(f=>f.cat==='unc_out'||f.cat==='unc_in').sort((a,b)=>b.t-a.t)}
+function renderInbox(){
+  const el=$('#inbox');if(!el)return;const items=inboxItems();badge();
+  const c=S.contact,tot=items.reduce((a,f)=>a+(f.v||0),0);
+  const head=`<div class="ibh"><div><h2 class="sec" style="margin:0">Tagging inbox</h2><p class="lede" style="margin:4px 0 0">${items.length?`${items.length} untagged transaction${items.length>1?'s':''} · ${money(tot)}. Tag as they come in, so month-end is a quick review.`:'All caught up: every transaction is tagged.'}</p></div>
+    <div class="contact">${S.editContact?`<label class="small">Finance contact name<input type="text" id="cName" value="${esc(c.name)}" autocomplete="name"></label><label class="small">Email<input type="text" id="cEmail" inputmode="email" value="${esc(c.email)}" autocomplete="email"></label><button class="btn pri" id="cSave" style="min-height:40px">Save</button>`
+      :`<div class="small muted">Finance contact</div><div><b>${esc(c.name||'Not set')}</b>${c.email?` · ${esc(c.email)}`:''}</div><button class="linkb" id="cEdit">${c.name||c.email?'Change':'Set contact'}</button>`}
+      <div class="small muted" style="margin-top:4px"><span class="tag pro">Pro</span> Email alerts for each new transaction go here. Launching soon${isPro()?'':` · <button class="linkb" data-upgrade>See Pro</button>`}.</div></div></div>`;
+  const undo=S.lastTag?`<div class="undo">Tagged ${esc(S.lastTag.lab)} as ${esc(CAT[S.lastTag.cat].n)}${S.lastTag.n>1?` (${S.lastTag.n} transactions)`:''} <button class="linkb" id="undoTag">Undo</button></div>`:'';
+  const cnt={};for(const f of items)cnt[f.cp]=(cnt[f.cp]||0)+1;
+  const cards=items.slice(0,S.inboxLimit).map((f,i)=>{const d=new Date(f.t),k=txKey(f,f.cp),ch=f.dir==='out'?OUT_CH:IN_CH;
+    return `<div class="icard" data-k="${esc(k)}"><div class="itop"><div><div class="iamt ${f.dir==='out'?'o':'n'}">${f.dir==='out'?'Paid':'Received'} ${money(f.v||0)} <span class="muted small">${esc(qtyF(f.qty))} ${esc(f.sym)}</span></div>
+      <div class="small">${f.dir==='out'?'to':'from'} <b>${esc(labelOf(f.cp))}</b> <span class="addr">${esc(f.cp)}</span></div></div><div class="small muted">${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}${f.hash?`<div class="addr">${esc(short(f.hash))}</div>`:''}</div></div>
+      <div class="chips">${ch.map(id=>`<button class="chipb" data-itag="${i}" data-cat="${id}">${SHORTN[id]}</button>`).join('')}</div>
+      <div class="iopt"><input type="text" id="il-${i}" placeholder="Name this counterparty (optional)" value="${esc(effBook()[f.cp]?.label||'')}" aria-label="Counterparty name">
+      <label class="small"><input type="checkbox" id="ir-${i}" checked> Remember for this address${cnt[f.cp]>1?` (${cnt[f.cp]} here)`:''}</label></div></div>`}).join('');
+  el.innerHTML=head+undo+(items.length?`<div class="igrid">${cards}</div>${items.length>S.inboxLimit?`<button class="btn" id="inMore" style="margin-top:10px">Show ${Math.min(12,items.length-S.inboxLimit)} more</button>`:''}`:'')}
+function tagItem(i,cat){
+  const f=inboxItems()[i];if(!f)return;const rem=$('#ir-'+i)?.checked,lab=($('#il-'+i)?.value||'').trim();
+  const prev={cp:f.cp,k:txKey(f,f.cp),rem,book:effBook()[f.cp]?{...effBook()[f.cp]}:null,tx:effTx()[txKey(f,f.cp)]?{...effTx()[txKey(f,f.cp)]}:null};
+  const n=rem?inboxItems().filter(x=>x.cp===f.cp).length:1;
+  if(rem){effBook()[f.cp]={...(effBook()[f.cp]||{}),cat,label:lab||effBook()[f.cp]?.label||''};saveBook(f.cp)}
+  else{effTx()[prev.k]={cat,label:lab};saveTx(prev.k);if(lab){effBook()[f.cp]={...(effBook()[f.cp]||{}),label:lab};saveBook(f.cp)}}
+  S.lastTag={...prev,cat,lab:lab||labelOf(f.cp),n};analyze();renderInbox();renderCP()}
+function undoTag(){const u=S.lastTag;if(!u)return;
+  if(u.rem){if(u.book)effBook()[u.cp]=u.book;else delete effBook()[u.cp];saveBook(u.cp)}else{if(u.tx)effTx()[u.k]=u.tx;else delete effTx()[u.k];saveTx(u.k)}
+  S.lastTag=null;analyze();renderInbox();renderCP()}
+/* ---------- render: upload & review ---------- */
+function renderUpload(){
+  $('#files').innerHTML=S.files.map((f,i)=>`<li><b>${esc(f.name)}</b>${f.error?`<span class="tag err">${esc(f.error)}</span>`:f.needsMap?`<span class="tag err">Format not recognized</span>`:`<span class="tag">${esc(f.kind)}</span><span class="small muted">${f.rows.length.toLocaleString()} rows · ${esc(range(f.rows))}</span>`}<button class="btn" data-rm="${i}" aria-label="Remove ${esc(f.name)}">Remove</button>${f.needsMap?mapper(f,i):''}</li>`).join('');
+  $('#entity').value=S.set.entity;$('#wallets').value=S.wallets.join('\n');
+  const ms=R&&!R.empty?R.months:[];$('#month').innerHTML=ms.slice().reverse().map(m=>`<option value="${m}"${m===S.set.month?' selected':''}>${esc(mLabel(m,1))}</option>`).join('')}
+function range(rows){if(!rows.length)return 'no rows';const a=new Date(rows[0].t),b=new Date(rows.reduce((x,r)=>Math.max(x,r.t),0));const f=d=>d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear();return f(new Date(rows.reduce((x,r)=>Math.min(x,r.t),Infinity)))+' – '+f(b)}
+function mapper(f,i){const o=f.headers.map((h,j)=>`<option value="${j}">${esc(h)}</option>`).join('');const s=(k,l,opt)=>`<label class="small">${l}<select data-map="${k}">${opt?'<option value="-1">(none)</option>':''}${o}</select></label>`;
+  return `<div class="mapper" style="flex-basis:100%" data-mapi="${i}"><div class="small" style="margin-bottom:6px">Match the columns and we'll read it.</div><div class="grid2">${s('date','Date / time')}${s('from','From address')}${s('to','To address')}${s('amount','Amount (token units)')}${s('token','Token symbol')}${s('usd','USD value',1)}${s('hash','Tx hash',1)}</div><button class="btn pri" style="margin-top:8px" data-applymap="${i}">Read file</button></div>`}
+
+function renderReview(){
+  renderInbox();
+  $('#policy').innerHTML=POLICIES.map(p=>`<label class="radio"><input type="radio" name="pol" value="${p.id}"${S.set.policy===p.id?' checked':''}><span><b>${esc(p.n)}</b>${p.id==='txn'?' <span class="tag">Default</span>':''}<small>${esc(p.d)}</small></span></label>`).join('');
+  $('#basis').value=S.set.basis;$('#fy').innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}"${S.set.fy===i+1?' selected':''}>${m}</option>`).join('');
+  renderCP();renderTok()}
+function renderCP(){
+  const t=$('#cpTable');if(!R||R.empty){t.innerHTML='<tr><td class="muted">No data yet.</td></tr>';$('#cpMore').hidden=true;return}
+  const sc=$('#cpScope').value,fl=$('#cpFilter').value,q=$('#cpSearch').value.trim().toLowerCase();
+  const inScope=f=>sc==='all'||(sc==='m'?f.m===R.M:R.ytdMs.includes(f.m));
+  const agg={};for(const f of R.flows){if(f.cp==='gas'||f.dir==='int'||!inScope(f))continue;const a=agg[f.cp]??={cp:f.cp,in:0,out:0,n:0,cats:{},src:{}};
+    const v=f.v||0;if(f.dir==='in')a.in+=v;else a.out+=v;a.n++;a.cats[f.cat]=(a.cats[f.cat]||0)+1;a.src[f.src]=1}
+  let list=Object.values(agg).map(a=>{a.cat=Object.entries(a.cats).sort((x,y)=>y[1]-x[1])[0][0];a.lab=labelOf(a.cp);return a});
+  if(fl==='unc')list=list.filter(a=>a.cat.startsWith('unc'));
+  if(q)list=list.filter(a=>a.lab.toLowerCase().includes(q)||a.cp.toLowerCase().includes(q));
+  list.sort((a,b)=>(b.in+b.out)-(a.in+a.out));
+  const shown=list.slice(0,S.cpLimit);const book=effBook();
+  t.innerHTML=`<thead><tr><th>Counterparty</th><th class="num">In</th><th class="num">Out</th><th class="num">Txns</th><th>Category</th><th>Label</th></tr></thead><tbody>${shown.map(a=>{
+    const b=book[a.cp]||{},how=b.cat?'Tagged':a.src.pair?'Swap (paired txn)':KNOWN[a.cp]?'Auto-label':a.cat.startsWith('unc')?'Untagged':'Auto';
+    return `<tr><td><div>${esc(a.lab)}</div><div class="addr">${esc(a.cp)}</div><div class="src${a.cat.startsWith('unc')?' bad':''}">${how}</div></td><td class="num">${money(a.in)}</td><td class="num">${money(a.out)}</td><td class="num">${a.n}</td>
+    <td><select data-cpcat="${esc(a.cp)}" aria-label="Category for ${esc(a.lab)}"><option value="">${a.cat.startsWith('unc')?'Uncategorized':'Auto: '+esc(CAT[a.cat].n)}</option>${TAGGABLE.map(c=>`<option value="${c.id}"${b.cat===c.id?' selected':''}>${esc(c.n)}</option>`).join('')}</select></td>
+    <td><input type="text" data-cplab="${esc(a.cp)}" value="${esc(b.label||'')}" placeholder="${esc(KNOWN[a.cp]?.[0]||'Name')}" aria-label="Label"></td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nothing matches.</td></tr>'}</tbody>`;
+  $('#cpMore').hidden=list.length<=S.cpLimit;$('#cpMore').textContent=`Show more (${list.length-S.cpLimit} left)`}
+function renderTok(){
+  const t=$('#tokTable');if(!R||R.empty){t.innerHTML='';return}
+  const {M,P,tokens,posM}=R;const q={};for(const r of posM.rows)q[r.T.tk]=r.q;
+  const list=Object.values(tokens).sort((a,b)=>(b.inc-a.inc)||((Math.abs(posM.rows.find(r=>r.T===b)?.v||0))-(Math.abs(posM.rows.find(r=>r.T===a)?.v||0))));
+  t.innerHTML=`<thead><tr><th>Token</th><th>Include</th><th class="num">Opening qty</th><th class="num">Qty ${esc(mLabel(M))}</th><th class="num">Price ${esc(mLabel(M))}</th><th>Override ${esc(mLabel(M))}</th><th>Override ${esc(mLabel(P))}</th></tr></thead><tbody>${list.map(T=>{
+    const pe=priceEOM(T,M),o=S.set.overrides[T.tk]||{};
+    return `<tr><td><b>${esc(T.sym)}</b> <span class="tag">${esc(T.group)}</span><div class="addr">${esc(T.contract==='native'?'Native asset':T.contract)}</div></td>
+    <td><input type="checkbox" data-inc="${esc(T.tk)}"${T.inc?' checked':''} aria-label="Include ${esc(T.sym)}" style="width:22px;height:22px;accent-color:var(--acc)"></td>
+    <td><input type="number" step="any" data-open="${esc(T.tk)}" value="${esc(S.set.opening[T.tk]??'')}" placeholder="0"></td>
+    <td class="num">${q[T.tk]!=null?qtyF(q[T.tk]):'–'}</td>
+    <td class="num">${priceF(pe.p)}<div class="src${pe.p==null&&T.inc?' bad':''}">${esc(pe.s)}</div></td>
+    <td><input type="number" step="any" data-ov="${esc(T.tk)}" data-m="${M}" value="${esc(o[M]??'')}" placeholder="$"></td>
+    <td><input type="number" step="any" data-ov="${esc(T.tk)}" data-m="${P}" value="${esc(o[P]??'')}" placeholder="$"></td></tr>`}).join('')}</tbody>`}
+
+function renderBanner(){
+  const b=$('#banner');
+  if(S.sample)b.innerHTML=`<div class="wrap"><span class="tag warn">Sample data</span><span>A fictional DAO treasury, Jan–Dec 2026. Upload your own explorer CSVs in step 1.</span><button class="btn" data-go="upload" style="min-height:36px">Upload CSVs</button></div>`;
+  else b.innerHTML=''}
+function setTab(t){S.tab=t;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===t);
+  for(const p of ['upload','review','update'])$('#p-'+p).hidden=p!==t;
+  if(t==='review')renderReview();if(t==='upload')renderUpload();if(t==='update')renderUpdate();window.scrollTo(0,0)}
+function badge(){const b=$('#tagBadge');if(!b)return;const n=R&&!R.empty?inboxItems().length:0;b.hidden=!n;b.textContent=n}
+function refresh(){analyze();renderBanner();badge();if(S.tab==='update')renderUpdate();else if(S.tab==='review')renderReview();else renderUpload()}
+
+/* ---------- files ---------- */
+async function addFiles(fl){
+  if(S.sample){S.sample=false;S.files=[];S.wallets=[];S.set.month='';S.set.entity=loadedEntity||'';S.lastTag=null;if(!S.contactEdited)S.contact=S.loadedContact||{name:'',email:''}}
+  for(const f of fl){const text=await f.text();S.files.push({...detect(f.name,text),text})}
+  autoWallets();refresh();save();
+  const bad=S.files.filter(f=>f.error||f.needsMap).length;toast(bad?'Some files need attention.':'Files read. Check wallets and month, then tag counterparties.')}
+let loadedEntity='';
+function autoWallets(){
+  if(S.wallets.length)return;const cnt={};
+  for(const f of S.files)if(f.rows){const c={};for(const r of f.rows){if(r.kind==='fee')continue;for(const a of [r.from,r.to])if(a)c[a]=(c[a]||0)+1}
+    const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=f.rows.filter(r=>r.kind!=='fee').length*.6)cnt[top[0]]=1}
+  S.wallets=Object.keys(cnt)}
+
+/* ---------- persistence ---------- */
+function snapshot(){return {entity:S.set.entity,policy:S.set.policy,basis:S.set.basis,fy:S.set.fy,overrides:S.set.overrides,opening:S.set.opening,include:S.set.include,wallets:S.wallets}}
+function save(){if(S.sample||!loaded)return;clearTimeout(saveT);saveT=setTimeout(async()=>{
+  const s=snapshot();
+  if(DB&&UID){try{await DB.doc(`data/users/${UID}/settings`).set(JSON.parse(JSON.stringify(s)))}catch(e){}}
+  else try{localStorage.setItem('tug.settings',JSON.stringify(s))}catch(e){}},800)}
+async function saveBook(addr){
+  if(S.sample)return;const e=S.book[addr];
+  if(DB&&UID&&loaded){try{const d=DB.doc(`data/users/${UID}/lists/book/${encodeURIComponent(addr)}`);e&&(e.cat||e.label)?await d.set({addr,cat:e.cat||'',label:e.label||''}):await d.delete()}catch(x){}}
+  else if(!DB)try{localStorage.setItem('tug.book',JSON.stringify(S.book))}catch(x){}}
+async function saveTx(k){
+  if(S.sample)return;const e=S.txTags[k];
+  if(DB&&UID&&loaded){try{const d=DB.doc(`data/users/${UID}/lists/txtags/${encodeURIComponent(k).slice(0,700)}`);e&&e.cat?await d.set({k,cat:e.cat,label:e.label||''}):await d.delete()}catch(x){}}
+  else if(!DB)try{localStorage.setItem('tug.tx',JSON.stringify(S.txTags))}catch(x){}}
+async function saveContact(){const c={name:S.contact.name||'',email:S.contact.email||''};
+  if(DB&&UID&&loaded){try{await DB.doc(`data/users/${UID}/contact`).set(c)}catch(x){}}
+  else try{localStorage.setItem('tug.contact',JSON.stringify(c))}catch(x){}}
+function saveComments(){try{localStorage.setItem('tug.comments',JSON.stringify(S.comments))}catch(e){}}
+async function boot(){
+  try{const c=JSON.parse(localStorage.getItem('tug.comments')||'{}');if(c&&typeof c==='object')S.comments={...S.comments,...c}}catch(e){}
+  let db=null,user=null;
+  try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){}
+  let st=null,bk={},txs={},con=null;
+  if(db&&user){try{UID=await user.id();DB=db;
+      const [s,b,tx,ct]=await Promise.all([db.doc(`data/users/${UID}/settings`).get(),db.collection(`data/users/${UID}/lists/book`).get(),db.collection(`data/users/${UID}/lists/txtags`).get(),db.doc(`data/users/${UID}/contact`).get()]);
+      for(const d of tx.docs){const x=d.data();if(x&&x.k)txs[x.k]={cat:x.cat,label:x.label||''}}if(ct.exists)con=ct.data();
+      if(s.exists)st=s.data();for(const d of b.docs){const x=d.data();if(x&&x.addr)bk[x.addr]={cat:x.cat||'',label:x.label||''}}}catch(e){DB=null}}
+  if(!DB){try{st=JSON.parse(localStorage.getItem('tug.settings')||'null');bk=JSON.parse(localStorage.getItem('tug.book')||'{}')||{};txs=JSON.parse(localStorage.getItem('tug.tx')||'{}')||{};con=JSON.parse(localStorage.getItem('tug.contact')||'null')}catch(e){}}
+  const local=S.book,localTx=S.txTags;S.book={...bk,...local};S.txTags={...txs,...localTx};
+  S.loadedContact=con;if(con&&!S.contactEdited)S.contact={name:con.name||'',email:con.email||''};
+  if(st){loadedEntity=st.entity||'';if(!S.sample){Object.assign(S.set,{entity:st.entity||S.set.entity,policy:st.policy||S.set.policy,basis:st.basis||S.set.basis,fy:st.fy||1,
+    overrides:{...(st.overrides||{}),...S.set.overrides},opening:{...(st.opening||{}),...S.set.opening},include:{...(st.include||{}),...S.set.include}});if(!S.wallets.length&&st.wallets)S.wallets=st.wallets}
+    else S.saved=st}
+  await loadPlan();loaded=true;for(const a of Object.keys(local))saveBook(a);for(const k of Object.keys(localTx))saveTx(k);if(S.contactEdited)saveContact();renderInbox();
+  if(!S.sample)refresh()}
+
+/* ---------- sample ---------- */
+function sample(){
+  let s=20261115;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const hex=n=>Array.from({length:n},()=>'0123456789abcdef'[Math.floor(rnd()*16)]).join('');
+  const W='0x7e4a'+hex(36),hx=()=>'0x'+hex(64),ad=()=>'0x'+hex(40);
+  const USDC='0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',NODE='0x'+hex(40),ROUTER='0xe592427a0aece92de3edee1f18e0157c05861564',CB='0x71660c4005ba85c37ccec55d0c4493e66fe775d3';
+  const team=Array.from({length:7},ad),vend=Array.from({length:5},ad),grants=Array.from({length:6},ad),fees=ad(),found=ad(),spam=ad();
+  const book={};const names=['Core dev: A. Moreau','Core dev: K. Osei','Core dev: L. Ferreira','Research: J. Tanaka','Ops lead: R. Silva','BD: M. Cohen','Design: P. Nunes'];
+  team.forEach((a,i)=>book[a]={cat:'pay',label:names[i]});
+  ['Audit firm','RPC & infra provider','Legal counsel','Accounting & tax','Indexer hosting'].forEach((n,i)=>book[vend[i]]={cat:'ven',label:n});
+  grants.forEach((a,i)=>book[a]={cat:'grant',label:'Grant recipient #'+(i+1)});
+  book[fees]={cat:'rev',label:'Protocol fee collector'};book[found]={cat:'fin',label:'Foundation multisig'};
+  const ethP=[3320,3080,3460,3720,3390,3150,3540,3880,3610,3290,3050,3180],nodeP=[.42,.39,.47,.55,.49,.44,.51,.58,.53,.46,.41,.43];
+  const N=[],T=[];const day=(m,d,h)=>Date.UTC(2026,m,d,h||14,Math.floor(rnd()*59));
+  const px=(arr,m,d)=>arr[m]*(1+(d-15)/400+(rnd()-.5)*.02);
+  const nrm=(t,from,to,v,m,d,meth)=>{const p=px(ethP,m,d),fee=from===W?+(0.0008+rnd()*.0025).toFixed(6):0;N.push([hx(),Math.floor(t/1000),new Date(t).toISOString().slice(0,19).replace('T',' '),from,to,'',from===W?0:v,from===W?v:0,'',fee,+(fee*p).toFixed(2),p.toFixed(2),'',meth||'Transfer']);return N[N.length-1][0]};
+  const CON={USDC,USDS:'0xdc035d45d973e3ec169d2276ddab16f1e407384f',USDT:'0xdac17f958d2ee523a2206206994597c13d831ec7',NODE,STETH:'0xae7ab96520de3a18e5e111b5eaab095312d7fe84',ARB:'0xb50721bcf8d664c30412cfbc6cf7a15145234ad1',CLAIM:spam},NM={USDC:'USD Coin',USDS:'USDS Stablecoin',USDT:'Tether USD',NODE:'Node Network',STETH:'Liquid staked Ether',ARB:'Arbitrum',CLAIM:'Claim Reward'};
+  const tok=(t,from,to,q,sym,m,d,hash)=>{const con=CON[sym];const p=sym==='USDC'||sym==='USDT'||sym==='USDS'?1:sym==='NODE'?px(nodeP,m,d):sym==='STETH'?px(ethP,m,d)*.999:sym==='ARB'?(0.62+m*.01):0;const h=hash||hx();
+    T.push([h,Math.floor(t/1000),new Date(t).toISOString().slice(0,19).replace('T',' '),from,to,q.toFixed(p===1?2:4),p?'$'+(q*p).toFixed(2):'',con,NM[sym],sym]);
+    if(from===W)nrm(t,W,con,0,m,d,'Transfer');return h};
+  tok(day(0,3,10),found,W,3600000,'USDC',0,3);nrm(day(0,3,11),found,W,1450,0,3);tok(day(0,3,12),found,W,14000000,'NODE',0,3);tok(day(0,4,10),found,W,1100000,'USDT',0,4);tok(day(0,4,11),found,W,380,'STETH',0,4);tok(day(0,4,12),found,W,1500000,'ARB',0,4);tok(day(1,9,12),found,W,250000,'USDS',1,9);
+  const sal=[14500,13800,12600,11900,10500,9200,8600];
+  for(let m=0;m<12;m++){const last=m===11?14:28;
+    team.forEach((a,i)=>{if(m<3&&i===6)return;tok(day(m,1,9+i),W,a,sal[i]*(m>=6?1.06:1),'USDC',m,1)});
+    const nv=2+Math.floor(rnd()*3);for(let k=0;k<nv;k++){const v=vend[Math.floor(rnd()*5)],d=4+Math.floor(rnd()*20),amt=[48000,9000,22000,7500,4200][vend.indexOf(v)]*(.8+rnd()*.5);if(rnd()<.25)nrm(day(m,d),W,v,+(amt/ethP[m]).toFixed(4),m,d);else tok(day(m,d),W,v,amt,'USDC',m,d)}
+    if(m===10)tok(day(m,18),W,vend[0],145000,'USDC',m,18);
+    if(m%2===0)tok(day(m,15),W,vend[2],9000+rnd()*6000,'USDT',m,15);
+    const ng=m%2?2:1;for(let k=0;k<ng;k++){const g=grants[Math.floor(rnd()*6)],d=8+Math.floor(rnd()*14);if(rnd()<.4)tok(day(m,d),W,g,40000+rnd()*90000,'NODE',m,d);else tok(day(m,d),W,g,20000+rnd()*45000,'USDC',m,d)}
+    for(let w=0;w<4;w++){const d=3+w*7;if(d>last)break;tok(day(m,d),fees,W,(4200+m*650)*(.7+rnd()*.6),'USDC',m,d)}
+    if(m%3===2){const d=20,amt=160+Math.floor(rnd()*60),t=day(m,d);const h=nrm(t,W,ROUTER,amt,m,d,'Exact Input');tok(t,ROUTER,W,amt*px(ethP,m,d)*.997,'USDC',m,d,h)}
+    if(rnd()<.35)tok(day(m,12),spam,W,5000,'CLAIM',m,12)}
+  tok(day(7,26),W,CB,250000,'USDC',7,26);
+  const nu=[ad(),ad(),ad(),ad()];tok(day(10,24),W,nu[0],6400,'USDC',10,24);tok(day(11,3),W,nu[1],18500,'USDC',11,3);tok(day(11,9),W,nu[2],2950,'USDT',11,9);nrm(day(11,11),W,nu[3],1.8,11,11);tok(day(11,12),nu[1],W,1200,'USDC',11,12);
+  const nh=['Transaction Hash','Blockno','UnixTimestamp','DateTime (UTC)','From','To','ContractAddress','Value_IN(ETH)','Value_OUT(ETH)','CurrentValue @ $3180/Eth','TxnFee(ETH)','TxnFee(USD)','Historical $Price/Eth','Status','ErrCode','Method'];
+  const th=['Transaction Hash','UnixTimestamp','DateTime (UTC)','From','To','TokenValue','USDValueDayOfTx','ContractAddress','TokenName','TokenSymbol'];
+  const csv=(h,rows)=>[h,...rows.map(r=>{const x=[...r];if(h===nh)x.splice(1,0,21000000+Math.floor(rnd()*900000));return x})].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  S.sample=true;S.sampleBook=book;S.sampleTx={};S.wallets=[W];if(!S.contact.name&&!S.contact.email)S.contact={name:'R. Silva (Ops lead)',email:'finance@meridian.example'};
+  S.files=[{name:'export-0x7e4a-normal.csv',...detect('n',csv(nh,N.sort((a,b)=>a[1]-b[1])))},{name:'export-tokentxns-0x7e4a.csv',...detect('t',csv(th,T.sort((a,b)=>a[1]-b[1])))}];
+  S.files.forEach((f,i)=>f.name=i?'export-tokentxns-0x7e4a.csv':'export-0x7e4a-normal.csv');
+  S.set={entity:'Meridian DAO',policy:'txn',basis:'t3m',fy:1,month:'',overrides:{},opening:{},include:{}};
+  if(!S.comments['2026-11:sum'])S.comments['2026-11:sum']='Sample commentary: v2 contracts shipped to mainnet on 12 Nov after the second audit closed. Fee revenue grew for the fourth straight month. Ask: approve converting 300 ETH to USDC in Q1 to extend stablecoin runway past 24 months.'}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-tab],[data-go]');if(g){setTab(g.dataset.tab||g.dataset.go);return}
+  if(e.target.closest('[data-sample],#loadSample')){sample();refresh();setTab('update');return}
+  const rm=e.target.closest('[data-rm]');if(rm){e.preventDefault();S.files.splice(+rm.dataset.rm,1);if(!S.files.length)S.wallets=[];refresh();return}
+  const am=e.target.closest('[data-applymap]');if(am){e.preventDefault();const i=+am.dataset.applymap,f=S.files[i],box=am.closest('.mapper'),mp={};
+    box.querySelectorAll('[data-map]').forEach(s=>mp[s.dataset.map]=+s.value);S.files[i]={...detect(f.name,f.text,mp),text:f.text};autoWallets();refresh();save();return}
+  if(e.target.closest('#cpMore')){S.cpLimit+=40;renderCP();return}
+  const it=e.target.closest('[data-itag]');if(it){tagItem(+it.dataset.itag,it.dataset.cat);return}
+  if(e.target.closest('#undoTag')){undoTag();return}
+  const pr=e.target.closest('tr[data-pv]');if(pr){togglePV(pr.dataset.pv);return}
+  const pa=e.target.closest('[data-pvall],[data-pvnone]');if(pa){const t=pa.dataset.pvall||pa.dataset.pvnone,pre=t==='sp'?'sp|'+S.spendView+'|':'pl|';
+    for(const k of [...S.pv])if(k.startsWith(pre))S.pv.delete(k);if(pa.dataset.pvall)for(const c of CATS)if(c.g==='opin'||c.g==='opout')S.pv.add(pre+c.id);redrawPV();return}
+  if(e.target.closest('#inMore')){S.inboxLimit+=12;renderInbox();return}
+  if(e.target.closest('#cEdit')){S.editContact=true;renderInbox();$('#cName')?.focus();return}
+  if(e.target.closest('#cSave')){const em=$('#cEmail').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Enter a valid email address.');return}
+    S.contact={name:$('#cName').value.trim(),email:em};S.contactEdited=true;S.editContact=false;saveContact();renderInbox();toast('Finance contact saved.');return}
+  if(e.target.closest('#copyEmail')){if(!isPro())return paywall('Copy for email');copyEmail();return}
+  if(e.target.closest('#pdf')){if(!isPro())return paywall('PDF download');pdf();return}
+  if(e.target.closest('[data-upgrade]')){paywall();return}
+  if(e.target.closest('#pwClose')||e.target.id==='pw'){$('#pw').hidden=true;return}
+  if(e.target.closest('#pwTrial')){startTrial();return}
+  if(e.target.closest('#pwActivate')){activatePro();return}
+  if(e.target.closest('#pwSaveLink')){saveLink();return}
+  if(e.target.closest('#deck')){openDeck();return}
+  if(e.target.closest('#deckDl')){if(!isPro())return paywall('PowerPoint download');deck();return}
+  if(e.target.closest('#dvClose')){closeDeck();return}
+  const dn=e.target.closest('[data-dv]');if(dn){dvGo(+dn.dataset.dv);return}
+  const mx=e.target.closest('[data-mix]');if(mx){S.mixSel=mx.dataset.mix||null;$('#mixBody').innerHTML=mixHTML();return}
+  const bm=e.target.closest('[data-bm]');if(bm){S.burnSel=bm.dataset.bm;S.burnCat=null;$('#burnBody').innerHTML=burnHTML();return}
+  const bc=e.target.closest('[data-bcat]');if(bc){S.burnCat=bc.dataset.bcat===S.burnCat?null:(bc.dataset.bcat||null);$('#burnBody').innerHTML=burnHTML();return}
+  const g2=e.target.closest('[data-go2]');if(g2){const v=g2.dataset.go2;let id=v;if(v==='m'||v==='ytd'){S.burnSel=v==='m'?R.M:'ytd';S.burnCat=null;$('#burnBody').innerHTML=burnHTML();id='pBurn'}
+    const t=document.getElementById(id);if(t){t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
+  const sv=e.target.closest('[data-spend]');if(sv){S.spendView=sv.dataset.spend;document.querySelectorAll('[data-spend]').forEach(b=>b.setAttribute('aria-pressed',b===sv));$('#spendT').innerHTML=tblHTML(tables().t5);const st=$('#spTitle');if(st)st.firstChild.textContent=(S.spendView==='ytd'?'Year to Date Spend':'Month over Month Variance')+' ';return}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='file'){addFiles([...t.files]);t.value='';return}
+  if(t.id==='dvFeat'){S.feat=S.featSel=t.value;const i=dvI;openDeck();dvI=i;$('#dvTrack').scrollLeft=i*$('#dvTrack').clientWidth;dvCount();return}
+  if(t.name==='pol'){S.set.policy=t.value;analyze();save();renderTok();return}
+  if(t.id==='basis'){S.set.basis=t.value;analyze();save();return}
+  if(t.id==='fy'){S.set.fy=+t.value;analyze();save();renderCP();return}
+  if(t.id==='month'){S.set.month=t.value;analyze();return}
+  if(t.id==='entity'){S.set.entity=t.value.trim();save();return}
+  if(t.id==='wallets'){S.wallets=t.value.split(/[\s,]+/).map(low).filter(Boolean);analyze();renderUpload();save();return}
+  if(t.id==='cpScope'||t.id==='cpFilter'){S.cpLimit=40;renderCP();return}
+  if(t.dataset.cpcat!=null){const a=t.dataset.cpcat,bk=effBook();bk[a]={...(bk[a]||{}),cat:t.value};analyze();saveBook(a);renderCP();return}
+  if(t.dataset.cplab!=null){const a=t.dataset.cplab,bk=effBook();bk[a]={...(bk[a]||{}),label:t.value.trim()};saveBook(a);return}
+  if(t.dataset.inc!=null){S.set.include[t.dataset.inc]=t.checked;analyze();save();renderTok();return}
+  if(t.dataset.open!=null){const v=t.value.trim();if(v==='')delete S.set.opening[t.dataset.open];else S.set.opening[t.dataset.open]=+v;analyze();save();renderTok();return}
+  if(t.dataset.ov!=null){const k=t.dataset.ov,m=t.dataset.m,v=t.value.trim();S.set.overrides[k]??={};if(v==='')delete S.set.overrides[k][m];else S.set.overrides[k][m]=+v;analyze();save();renderTok();return}});
+document.addEventListener('keydown',e=>{if(!$('#pw').hidden&&e.key==='Escape'){$('#pw').hidden=true;return}if(!$('#deckView').hidden){if(e.key==='Escape'){closeDeck();return}if(e.key==='ArrowRight'){e.preventDefault();dvGo(1);return}if(e.key==='ArrowLeft'){e.preventDefault();dvGo(-1);return}}const tr=e.target.closest&&e.target.closest('tr[data-pv]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();togglePV(tr.dataset.pv);return}const c=e.target.closest&&e.target.closest('circle[data-mix]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S.mixSel=c.dataset.mix||null;$('#mixBody').innerHTML=mixHTML()}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.cm){S.comments[S.set.month+':'+t.dataset.cm]=t.value;clearTimeout(t._t);t._t=setTimeout(saveComments,500)}
+  if(t.id==='cpSearch'){clearTimeout(t._t);t._t=setTimeout(()=>{S.cpLimit=40;renderCP()},200)}});
+const dz=$('#drop');
+['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].filter(x=>/\.csv$/i.test(x.name)||x.type.includes('csv'));if(f.length)addFiles(f)});
+
+$('#dvTrack').addEventListener('scroll',()=>{const tr=$('#dvTrack');const i=Math.round(tr.scrollLeft/tr.clientWidth);if(i!==dvI){dvI=i;dvCount()}},{passive:true});
+sample();refresh();boot();
+}
+</script>
+</body>
+</html>
