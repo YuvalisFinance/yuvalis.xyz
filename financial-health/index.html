@@ -1121,8 +1121,11 @@ async function saveLink(){const v=$('#pwLink').value.trim();if(v&&!/^https:\/\/(
   S.payLink=v;if(DB){try{await DB.doc('config/pricing').set({link:v});toast('Payment link saved.')}catch(e){toast('Could not save the link.')}}else toast('Saved for this session only.');paywall()}
 
 /* ---------- billing (Stripe via Cloudflare Worker, see /_billing-worker) ---------- */
-// Leave empty until the worker is deployed; paid plans stay switched off and the trial still works.
-const BILLING_API='';
+// Billing worker. While BILLING_LIVE is false, paid plans only show for testers who open the page once with ?billing=test
+// (stored on that device; ?billing=off clears it). Flip BILLING_LIVE to true after switching Stripe to live keys.
+const BILLING_URL='https://fho-billing.worldhistorymap.workers.dev',BILLING_LIVE=false;
+const BILLING_API=(()=>{try{const q=new URLSearchParams(location.search).get('billing');if(q==='test')localStorage.setItem('fho.billingTest','1');if(q==='off')localStorage.removeItem('fho.billingTest');if(q){const u=new URL(location.href);u.searchParams.delete('billing');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+  return BILLING_LIVE||localStorage.getItem('fho.billingTest')==='1'?BILLING_URL:''}catch(e){return BILLING_LIVE?BILLING_URL:''}})();
 S.paid=false;S.acct=null;
 const TK='fho.token',PC='fho.paid';
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
