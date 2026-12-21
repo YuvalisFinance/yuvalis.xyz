@@ -1088,16 +1088,17 @@ function dvGo(d){const tr=$('#dvTrack'),n=tr.children.length;dvI=Math.max(0,Math
 const PRICE='$10/month',TRIAL_DAYS=14,LOCK='<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true" style="margin-right:2px"><rect x="1" y="6" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 S.plan={status:'free',trialStart:0};S.payLink='';S.owner=false;
 function trialLeft(){if(S.plan.status!=='trial')return 0;return Math.max(0,Math.ceil((S.plan.trialStart+TRIAL_DAYS*864e5-Date.now())/864e5))}
-function isPro(){return S.plan.status==='pro'||trialLeft()>0}
+function isPro(){return !!S.paid||(!BILLING_API&&S.plan.status==='pro')||trialLeft()>0}
 async function savePlan(){const d={status:S.plan.status,trialStart:S.plan.trialStart||0};
   if(DB&&UID){try{await DB.doc(`data/users/${UID}/plan`).set(d)}catch(e){}}else try{localStorage.setItem('tug.plan',JSON.stringify(d))}catch(e){}}
 async function loadPlan(){
   try{if(DB&&UID){const [p,c]=await Promise.all([DB.doc(`data/users/${UID}/plan`).get(),DB.doc('config/pricing').get()]);if(p.exists)S.plan={...S.plan,...p.data()};if(c.exists)S.payLink=c.data().link||''}
     else{const p=JSON.parse(localStorage.getItem('tug.plan')||'null');if(p)S.plan={...S.plan,...p}}}catch(e){}
   try{const u=await claude.use('user');S.owner=!!(u&&await u.isOwner())}catch(e){}
+  await billingInit();
   planUI()}
 function planUI(){const b=$('#planBadge');if(!b)return;const t=trialLeft();
-  b.textContent=S.plan.status==='pro'?'Pro':t?`Pro trial · ${t} day${t>1?'s':''} left`:S.plan.status==='trial'?'Trial ended · Upgrade':'Free · Upgrade';
+  b.textContent=(S.paid||(!BILLING_API&&S.plan.status==='pro'))?'Pro':t?`Pro trial · ${t} day${t>1?'s':''} left`:S.plan.status==='trial'?'Trial ended · Upgrade':'Free · Upgrade';
   b.classList.toggle('on',isPro());
   if(S.tab==='update')renderUpdate();if(S.tab==='review')renderInbox()}
 function paywall(feature){
@@ -1107,17 +1108,54 @@ function paywall(feature){
     <h2>Pro <span>${PRICE}</span></h2>
     <p class="muted">The dashboard, tagging and financial statements stay free. Pro adds the outputs you send to investors and the board.</p>
     <ul class="pwl"><li><b>Investor report</b> 9-slide deck built from your data and commentary, with editable PowerPoint download</li><li><b>PDF & email-ready exports</b> board-ready PDF and tables that paste cleanly into Gmail or Outlook</li><li><b>Email alerts for each transaction</b> your finance contact gets a "what was this?" email to tag it on the spot <span class="tag">Launching soon</span></li></ul>
-    ${S.plan.status==='pro'?`<p><b>You're on Pro.</b> Thanks for subscribing.</p>`:`<div class="pwa">
+    ${BILLING_API?billingBlock(used,t):S.plan.status==='pro'?`<p><b>You're on Pro.</b> Thanks for subscribing.</p>`:`<div class="pwa">
       ${!used?`<button class="btn pri" id="pwTrial">Start ${TRIAL_DAYS}-day free trial</button>`:t?`<span class="tag">Trial: ${t} day${t>1?'s':''} left</span>`:`<span class="tag err">Your free trial has ended</span>`}
       ${link?`<a class="btn${used?' pri':''}" href="${esc(link)}" target="_blank" rel="noopener">Subscribe · ${PRICE}</a>`:`<span class="small muted">Paid plans open soon${S.owner?' (add your Stripe link below)':''}. Want early access? Email <a href="mailto:yuval@yuvalis.xyz?subject=Financial%20Health%20Overview%20Pro">yuval@yuvalis.xyz</a>.</span>`}
     </div>${link?`<p class="small muted">Paid already? <button class="linkb" id="pwActivate">Activate Pro on this account</button></p>`:''}`}
-    <p class="small muted">No card needed for the trial.${link?' Cancel anytime from your Stripe receipt.':''}</p>
+    ${S.paid?'':`<p class="small muted">No card needed for the trial.${link||BILLING_API?' Cancel anytime.':''}</p>`}
     ${S.owner?`<details class="pwo"><summary>Owner settings</summary><label class="small">Stripe Payment Link for ${PRICE}<input type="text" id="pwLink" value="${esc(S.payLink)}" placeholder="https://buy.stripe.com/…"></label><button class="btn" id="pwSaveLink" style="min-height:40px;margin-top:6px">Save link</button><p class="small muted">Only you see this. Activation is honour-based until a payment webhook backend verifies subscriptions.</p></details>`:''}`;
   m.hidden=false;m.querySelector('#pwTrial,#pwClose')?.focus()}
 function startTrial(){if(S.plan.trialStart)return;S.plan={status:'trial',trialStart:Date.now()};savePlan();$('#pw').hidden=true;planUI();toast(`Pro trial started: ${TRIAL_DAYS} days.`);if(!$('#deckView').hidden)openDeck()}
 function activatePro(){S.plan={...S.plan,status:'pro'};savePlan();$('#pw').hidden=true;planUI();toast('Pro activated. Thank you!');if(!$('#deckView').hidden)openDeck()}
 async function saveLink(){const v=$('#pwLink').value.trim();if(v&&!/^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(v)){toast('Use a Stripe Payment Link (https://buy.stripe.com/…).');return}
   S.payLink=v;if(DB){try{await DB.doc('config/pricing').set({link:v});toast('Payment link saved.')}catch(e){toast('Could not save the link.')}}else toast('Saved for this session only.');paywall()}
+
+/* ---------- billing (Stripe via Cloudflare Worker, see /_billing-worker) ---------- */
+// Leave empty until the worker is deployed; paid plans stay switched off and the trial still works.
+const BILLING_API='';
+S.paid=false;S.acct=null;
+const TK='fho.token',PC='fho.paid';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+async function api(path,{body,auth}={}){
+  const h={};if(body)h['Content-Type']='application/json';if(auth)h.Authorization='Bearer '+lsGet(TK);
+  const r=await fetch(BILLING_API.replace(/\/$/,'')+path,{method:body!==undefined?'POST':'GET',headers:h,body:body!==undefined?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){const er=new Error(d.error||('http_'+r.status));er.status=r.status;throw er}
+  return d}
+function setAcct(d){S.paid=!!d.pro;S.acct={email:d.email,periodEnd:d.periodEnd||null,status:d.status||null};lsSet(PC,JSON.stringify({...S.acct,pro:S.paid,until:Date.now()+3*864e5}))}
+async function billingInit(){
+  if(!BILLING_API)return;
+  const q=new URLSearchParams(location.search),sid=q.get('session_id'),lg=q.get('login');
+  if(sid||lg){history.replaceState(null,'',location.pathname+location.hash);
+    try{const d=sid?await api('/claim?session_id='+encodeURIComponent(sid)):await api('/verify?login='+encodeURIComponent(lg));lsSet(TK,d.token);setAcct(d);toast(d.pro?`Pro unlocked for ${d.email}. Thank you!`:'Signed in, but no active subscription was found.')}
+    catch(e){toast(e.message==='expired_link'?'That sign-in link has expired or was already used. Request a new one.':e.message==='not_paid'?'Payment not completed yet. If you were charged, email yuval@yuvalis.xyz.':'Could not confirm your subscription. Please try again.')}}
+  else if(lsGet(TK)){
+    try{setAcct(await api('/status',{auth:1}))}
+    catch(e){if(e.status===401){lsSet(TK,null);lsSet(PC,null)}else{try{const c=JSON.parse(lsGet(PC)||'null');if(c&&c.until>Date.now()){S.paid=!!c.pro;S.acct=c}}catch(_){}}}}}
+function billingBlock(used,t){
+  if(S.paid){const d=S.acct?.periodEnd?new Date(S.acct.periodEnd*1000).toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'}):'';
+    return `<p><b>You're on Pro</b> as ${esc(S.acct?.email||'')}.${d?` ${S.acct.status==='active'||!S.acct.status?'Renews':'Access until'} ${esc(d)}.`:''}</p><div class="pwa"><button class="btn" id="pwPortal">Manage subscription</button><button class="linkb" id="pwSignOut">Sign out on this device</button></div>`}
+  return `<div class="pwa">${!used?`<button class="btn" id="pwTrial">Start ${TRIAL_DAYS}-day free trial</button>`:t?`<span class="tag">Trial: ${t} day${t>1?'s':''} left</span>`:`<span class="tag err">Your free trial has ended</span>`}</div>
+    <label class="small" style="display:block;margin-top:8px">Email for your subscription<input type="text" id="pwEmail" inputmode="email" autocomplete="email" value="${esc(S.contact?.email||'')}" placeholder="you@company.com"></label>
+    <div class="pwa"><button class="btn pri" id="pwSub">Subscribe · ${PRICE}</button><span class="small muted">Secure checkout by Stripe. Tax calculated at checkout where applicable.</span></div>
+    <p class="small muted">Already subscribed? <button class="linkb" id="pwLogin">Email me a sign-in link</button></p>`}
+const pwEmail=()=>{const v=($('#pwEmail')?.value||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast('Enter a valid email address.');$('#pwEmail')?.focus();return null}return v};
+async function billSubscribe(){const e=pwEmail();if(!e)return;const b=$('#pwSub');b.disabled=true;b.textContent='Opening checkout…';
+  try{const d=await api('/checkout',{body:{email:e}});location.href=d.url}
+  catch(er){b.disabled=false;b.textContent=`Subscribe · ${PRICE}`;toast(er.message==='already_subscribed'?'That email already has Pro. Use "Email me a sign-in link".':'Checkout could not start. Please try again.')}}
+async function billLogin(){const e=pwEmail();if(!e)return;try{await api('/login',{body:{email:e}});toast(`If ${e} has an active subscription, a sign-in link is on its way.`)}catch(er){toast('Could not send the link. Please try again.')}}
+async function billPortal(){const b=$('#pwPortal');b.disabled=true;try{const d=await api('/portal',{body:{},auth:1});location.href=d.url}catch(e){b.disabled=false;toast('Could not open the billing portal.')}}
+function billSignOut(){lsSet(TK,null);lsSet(PC,null);S.paid=false;S.acct=null;$('#pw').hidden=true;planUI();toast('Signed out on this device.')}
 /* ---------- tagging inbox ---------- */
 const OUT_CH=['pay','ven','grant','oop','swap','cex','bridge','int','excl'],IN_CH=['rev','oinc','fin','swap','cex','bridge','int','excl'];
 const SHORTN={pay:'Payroll',ven:'Vendor',grant:'Grant',oop:'Other opex',swap:'Swap',cex:'Exchange',bridge:'Bridge',int:'Internal',excl:'Ignore',rev:'Revenue',oinc:'Other income',fin:'Financing'};
@@ -1317,6 +1355,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#pwClose')||e.target.id==='pw'){$('#pw').hidden=true;return}
   if(e.target.closest('#pwTrial')){startTrial();return}
   if(e.target.closest('#pwActivate')){activatePro();return}
+  if(e.target.closest('#pwSub')){billSubscribe();return}
+  if(e.target.closest('#pwLogin')){billLogin();return}
+  if(e.target.closest('#pwPortal')){billPortal();return}
+  if(e.target.closest('#pwSignOut')){billSignOut();return}
   if(e.target.closest('#pwSaveLink')){saveLink();return}
   if(e.target.closest('#deck')){openDeck();return}
   if(e.target.closest('#deckDl')){if(!isPro())return paywall('PowerPoint download');deck();return}

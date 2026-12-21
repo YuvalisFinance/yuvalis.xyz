@@ -1,0 +1,16 @@
+name = "fho-billing"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+APP_URL = "https://yuvalis.xyz/financial-health/"
+APP_ORIGIN = "https://yuvalis.xyz"
+FROM_EMAIL = "Yuvalis Finance <billing@yuvalis.xyz>"
+
+# Create with: npx wrangler kv namespace create SUBS  — then paste the id below.
+[[kv_namespaces]]
+binding = "SUBS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets (set with `npx wrangler secret put NAME`, or in the Cloudflare dashboard; never commit them):
+#   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID, TOKEN_SECRET, RESEND_API_KEY
