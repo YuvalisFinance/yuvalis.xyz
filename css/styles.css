@@ -360,6 +360,27 @@ h1, h2, h3 { margin: 0; color: var(--navy-deep); font-weight: 400; }
   .project-body { padding: 1.75rem 1.5rem; }
 }
 
+/* "Coming soon" corner ribbon */
+.project-card.has-ribbon { position: relative; }
+
+.ribbon {
+  position: absolute;
+  top: 34px;
+  left: -62px;
+  z-index: 2;
+  width: 240px;
+  padding: 0.45rem 0;
+  transform: rotate(-45deg);
+  background: linear-gradient(135deg, var(--navy), var(--teal));
+  color: #fff;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(29, 58, 92, 0.25);
+  pointer-events: none;
+}
+
 /* ---------- Contact (arch) ---------- */
 
 #contact { padding-bottom: 5rem; }
